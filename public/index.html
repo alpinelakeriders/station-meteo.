@@ -226,6 +226,82 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
 .lk-an .l { display: flex; justify-content: space-between; font-size: 1.05rem; } .lk-an .l b { font-size: 1.35rem; }
 .lk-an .g { height: 0.7rem; background: #26334b; border-radius: 0.35rem; margin-top: 0.25rem; overflow: hidden; }
 .lk-an .g i { display: block; height: 100%; background: var(--elec); border-radius: 0.35rem; }
+
+/* =====================================================================
+   MODE PORTRAIT (bascule automatique selon l'orientation)
+   iPad vertical : tout tient sur l'écran ; iPhone : chaque page défile.
+   ===================================================================== */
+@media (orientation: portrait) {
+  html { font-size: min(1.85vw, 1.39vh); }
+  .page { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2rem; }
+  .top { flex-wrap: wrap; height: auto; min-height: 2.3rem; row-gap: 0.2rem; margin-bottom: 0.3rem; }
+
+  /* principale : 6 colonnes */
+  .g-main { grid-template-columns: repeat(6, 1fr); grid-template-rows: 14.8rem 17rem 10.2rem 1fr 1fr; }
+  .int .spark { height: 3rem; }
+  .ext { grid-row: auto; grid-column: 1 / span 6; }
+  .ext .big { font-size: 7.4rem; }
+  .ext .spark { left: 52%; right: 0.9rem; top: 2.6rem; bottom: 2.4rem; height: auto; }
+  .vent { grid-row: auto; grid-column: 1 / span 3; }
+  .int { grid-row: auto; grid-column: 4 / span 3; }
+  .prev { grid-row: auto; grid-column: 1 / span 6; }
+  .astre { grid-row: auto; grid-column: span 2; }
+  .tiles { display: contents; }
+  .tiles .tile { grid-column: span 2; }
+  .tile .v { font-size: 3rem; }
+
+  /* courbes : une colonne */
+  .g-graph { grid-template-columns: 1fr; grid-template-rows: repeat(4, minmax(11rem, 1fr)); }
+  /* records : tableau puis pluie */
+  .g-rec { grid-template-columns: 1fr; grid-template-rows: auto minmax(16rem, 1fr); }
+  .rec-side { flex-direction: row; } .rec-side > .card:first-child { flex: 0 0 auto; }
+  /* températures */
+  .g-temp { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(20rem, 1.3fr) minmax(12rem, 1fr) minmax(12rem, 1fr); }
+  .pool-big { grid-row: 1; grid-column: 1 / span 2; }
+  /* spots : infos au-dessus, courbe dessous */
+  .spot { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; min-height: 22rem; }
+  .spot .info { grid-row: 1; grid-column: 1; }
+  .spot .hd { grid-row: 2; grid-column: 1; margin-top: 0.6rem; } .spot .plot { grid-row: 3; grid-column: 1; min-height: 10rem; }
+  .spot .comp { left: auto; right: 0.8rem; }
+  /* électricité */
+  .lk-ans { width: 15rem; }
+  .g-elec > .lk-chart { flex: 1; }
+}
+/* iPhone (écran étroit) en portrait : plus gros caractères, une seule colonne, la page défile */
+@media (orientation: portrait) and (max-width: 600px) {
+  html { font-size: 3.4vw; }
+  .page { padding: 0.6rem 0.6rem 2.2rem; }
+  .top .etat span { display: none; }
+  .g-main, .g-graph, .g-rec, .g-temp, .g-spots, .g-elec { flex: 0 0 auto; }
+  .g-main { grid-template-rows: none; grid-auto-rows: auto; }
+  .ext { min-height: 20rem; }
+  .ext .spark { left: 0; right: 0; top: auto; bottom: 0; height: 3.6rem; }
+  .vent, .int { grid-column: 1 / span 6; min-height: 17rem; }
+  .prev { flex-wrap: wrap; }
+  .prev .hd { width: 100%; flex-direction: row; align-items: baseline; gap: 0.8rem; border-right: 0; border-bottom: 1px solid var(--line); padding: 0.6rem 0.9rem; }
+  .prev .hd .j { margin-top: 0; } .prev .hd .s { margin: 0 0 0 auto; } .prev .hd .s br { display: none; }
+  .per { flex: 1 1 33%; }
+  .per .ic { width: 2.8rem; height: 2.8rem; }
+  .per .tx { white-space: normal; }
+  .astre, .tiles .tile { grid-column: span 3; min-height: 10.5rem; }
+  .astre, #tile-elec { grid-column: 1 / span 6; }
+  .top { flex-wrap: nowrap; } .top .lieu, .top .titre { font-size: 1.2rem; } .top .date { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .top .heure { font-size: 1.35rem; margin-left: 0.3rem; } .top .gear { padding-left: 0.4rem; }
+  .g-graph { grid-template-rows: none; grid-auto-rows: 15rem; }
+  .g-rec { grid-template-rows: auto auto; }
+  .rec-side { flex-direction: column; } .rec-side > .card:last-child { min-height: 17rem !important; }
+  table.rec th { font-size: 0.68rem; padding: 0.15rem 0.2rem 0.4rem; }
+  table.rec td { font-size: 0.95rem; padding: 0.32rem 0.2rem; } table.rec td:first-child { font-size: 0.82rem; white-space: normal; }
+  table.rec td small { font-size: 0.6rem; }
+  .tcard { min-height: 15rem; } .tcard .spark { height: 34%; }
+  .g-temp { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: minmax(13rem, auto); }
+  .pool-big { grid-column: 1; min-height: 24rem; }
+  .g-spots { grid-template-rows: none; }
+  .kpis { flex-direction: column; }
+  .lk-bas { flex-direction: column; flex: 0 0 auto; } .lk-ans { width: auto; }
+  .g-elec > .lk-chart { flex: 0 0 18rem; } .lk-bas .lk-chart { flex: 0 0 17rem; }
+  .lk-bars .b span, .lk-bars .b em { font-size: 0.62rem; }
+}
 </style>
 </head>
 <body>
@@ -980,7 +1056,7 @@ function renderForecast(now) {
   var day = null;
   for (var i = 0; i < fc.d.length; i++) if (tomorrow ? fc.d[i][0] > dTo : fc.d[i][0] === dTo) { day = fc.d[i]; break; }
   if (!day) { set("prev", '<div class="hd"><div class="lbl">Prévision</div><div class="s">indisponible</div></div>'); return; }
-  var h = '<div class="hd"><div class="lbl">Prévision</div><div class="j">' + (tomorrow ? "Demain" : "Aujourd'hui") + '</div><div class="s">' + (fc.s === "mb" ? "meteoblue" : "Météo-France<br>AROME") + "<br>" + hhmm(fc.t) + "</div></div>";
+  var h = '<div class="hd"><div class="lbl">Prévision</div><div class="j">' + (tomorrow ? "Demain" : "Aujourd'hui") + '</div><div class="s">' + (fc.s === "mb" ? "meteoblue" : "Météo-France <br>AROME") + " <br>" + hhmm(fc.t) + "</div></div>";
   PERIODES.forEach(function (P, k) {
     var x = day[1][k];
     if (!x) { h += '<div class="per passe"><div class="nm">' + P[0] + "</div></div>"; return; }
