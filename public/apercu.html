@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu écran TRMNL</title>
+<style>
+body { font-family: -apple-system, Helvetica, Arial, sans-serif; background: #eee; margin: 0; padding: 20px; color: #111; }
+h1 { font-size: 22px; margin: 0 0 6px; } p { margin: 4px 0 16px; color: #555; }
+.grid { display: flex; flex-wrap: wrap; gap: 22px; }
+figure { margin: 0; } figcaption { font-weight: 700; margin-bottom: 6px; }
+img { width: 800px; max-width: 100%; height: auto; border: 10px solid #222; border-radius: 10px; background: #fff; image-rendering: pixelated; }
+a { color: #0645ad; }
+</style></head>
+<body>
+<h1>Écran TRMNL : aperçu des 5 pages</h1>
+<p id="mode"></p>
+<div class="grid" id="g"></div>
+<script>
+var demo = /[?&]demo/.test(location.search);
+var code = (location.search.match(/[?&]code=([^&]+)/) || [])[1];
+document.getElementById("mode").innerHTML = demo
+  ? "Données de démonstration. <a href='?'>Voir les vraies données</a>"
+  : "Vraies données (Ecowitt + Linky), dessinées comme sur l'écran. <a href='?demo'>Voir la démo</a> · <a href='/api/etat'>État technique</a>";
+var pages = [["principale", "1. Principale"], ["records", "2. Records"], ["graphes", "3. Courbes 24 h"], ["piscine", "4. Températures & piscine"], ["linky", "5. Électricité Linky"]];
+var t = Date.now();
+document.getElementById("g").innerHTML = pages.map(function (p) {
+  return "<figure><figcaption>" + p[1] + "</figcaption><img loading='lazy' src='/api/screen?page=" + p[0] + (demo ? "&demo" : "") + (code ? "&code=" + code : "") + "&t=" + t + "'></figure>";
+}).join("");
+</script>
+</body></html>
