@@ -25,8 +25,8 @@ Un seul site Vercel fait tout :
 | `LINKY_TOKEN` | le jeton Conso API (étape 3), à ajouter plus tard si tu ne l'as pas encore |
 | `METEOBLUE_KEY` | facultatif, ta clé meteoblue (sinon Open-Meteo) |
 
-5. **Deploy**. Au bout d'une minute, Vercel donne l'adresse, du type `https://station-meteo-xxxx.vercel.app`.
-6. Teste `https://…vercel.app/apercu.html` : les 5 pages doivent s'afficher avec tes vraies mesures.
+5. **Deploy**. Au bout d'une minute, Vercel donne l'adresse : `https://meteo-le-touvet.vercel.app`.
+6. Teste `https://meteo-le-touvet.vercel.app/apercu.html` : les 5 pages doivent s'afficher avec tes vraies mesures.
 
 Toute variable ajoutée ou modifiée plus tard ne compte qu'après un nouveau déploiement : onglet **Deployments** > les « … » du dernier > **Redeploy**.
 
@@ -55,9 +55,9 @@ L'écran va parler directement à ton site au lieu de trmnl.com. Réversible à 
 
 1. Sur le TRMNL, **appui long sur le bouton** (environ 5 s) : il ouvre son portail de réglage (réseau WiFi « TRMNL »).
 2. Avec ton téléphone, connecte-toi au WiFi **TRMNL**. La page de réglage s'ouvre.
-3. Choisis ton WiFi habituel, puis **Advanced > Custom Server** (serveur personnalisé) et saisis l'adresse de ton site, **sans rien après** : `https://station-meteo-xxxx.vercel.app`
+3. Choisis ton WiFi habituel, puis **Advanced > Custom Server** (serveur personnalisé) et saisis l'adresse de ton site, **sans rien après** : `https://meteo-le-touvet.vercel.app`
 4. Valide. L'écran redémarre et affiche la page principale au bout de quelques secondes.
-5. Vérifie sur `https://…vercel.app/api/etat` : la rubrique `trmnl` montre l'heure du dernier appel.
+5. Vérifie sur `https://meteo-le-touvet.vercel.app/api/etat` : la rubrique `trmnl` montre l'heure du dernier appel.
 
 Pour revenir à trmnl.com : même manip, et remets `https://trmnl.app` comme serveur (ou laisse le champ vide).
 
@@ -83,7 +83,7 @@ Réglages modifiables par variables Vercel (puis Redeploy) :
 
 ## 5. L'iPad
 
-1. Safari > ouvre `https://…vercel.app` > Partager > **Sur l'écran d'accueil**.
+1. Safari > ouvre `https://meteo-le-touvet.vercel.app` > Partager > **Sur l'écran d'accueil**.
 2. Plus besoin de saisir les clés : laisse les champs du ⚙︎ vides, le site utilise celles de Vercel. (Si tu les avais déjà saisies, elles restent prioritaires ; tu peux les effacer.)
 3. Glisse jusqu'à la 6ᵉ page pour l'électricité.
 
