@@ -550,7 +550,20 @@ function mbRows(j) {
       g: null, dir: d.winddirection[i], cat: mbCat(d.pictocode[i]) };
   });
 }
+// AROME/ARPEGE (Météo-France) en priorité ; « best_match » ne sert qu'aux trous (dont la probabilité de pluie, absente chez Météo-France)
+function omMerge(j) {
+  var h = j && j.hourly; if (!h || !h.time) return j;
+  var out = { time: h.time }, A = "_meteofrance_seamless", B = "_best_match";
+  Object.keys(h).forEach(function (k) {
+    var base = k.slice(-A.length) === A ? k.slice(0, -A.length) : k.slice(-B.length) === B ? k.slice(0, -B.length) : k;
+    if (base === "time" || out[base]) return;
+    var a = h[base + A], b = h[base + B], p = h[base];
+    out[base] = h.time.map(function (_, i) { var x = a ? a[i] : null; if (x === null || x === undefined) x = b ? b[i] : null; if ((x === null || x === undefined) && p) x = p[i]; return x === undefined ? null : x; });
+  });
+  return { hourly: out };
+}
 function omRows(j) {
+  j = omMerge(j);
   var d = j && j.hourly; if (!d || !d.time) return null;
   return d.time.map(function (s, i) {
     return { d: s.slice(0, 10), h: parseInt(s.slice(11, 13), 10), t: d.temperature_2m[i], p: d.precipitation[i],
@@ -583,14 +596,15 @@ function fetchFC() {
   var now = nowS();
   var key = (CFG.mb || "").trim();
   var want = key ? "mb" : "om";
+  if (S.fc && S.fc.s === "om" && !S.fc.m) S.fcAt = 0;
   if (S.fc && S.fc.s === want && now - S.fcAt < (want === "mb" ? 6 : 1) * 3600) return Promise.resolve();
   if (DEMO) { S.fc = DEMO_DATA.fc(now); S.fcAt = now; return Promise.resolve(); }
   var alt = parseFloat(CFG.alt) > 0 ? Math.round(parseFloat(CFG.alt)) : null;
   var dTo = dayKey(now), dTm = dayKey(now + 86400);
-  var done = function (rows, src) { S.fc = { t: now, s: src, d: [[dTo, summarize(rows, dTo)], [dTm, summarize(rows, dTm)]] }; S.fcAt = now; };
+  var done = function (rows, src) { S.fc = { t: now, s: src, m: "arome", d: [[dTo, summarize(rows, dTo)], [dTm, summarize(rows, dTm)]] }; S.fcAt = now; };
   var om = function () {
     return getJSON("https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON + (alt ? "&elevation=" + alt : "") +
-      "&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kmh&timezone=Europe%2FParis&forecast_days=2")
+      "&models=meteofrance_seamless,best_match&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kmh&timezone=Europe%2FParis&forecast_days=2")
       .then(function (j) { var r = omRows(j); if (r) done(r, "om"); });
   };
   if (want === "mb") {
@@ -966,7 +980,7 @@ function renderForecast(now) {
   var day = null;
   for (var i = 0; i < fc.d.length; i++) if (tomorrow ? fc.d[i][0] > dTo : fc.d[i][0] === dTo) { day = fc.d[i]; break; }
   if (!day) { set("prev", '<div class="hd"><div class="lbl">Prévision</div><div class="s">indisponible</div></div>'); return; }
-  var h = '<div class="hd"><div class="lbl">Prévision</div><div class="j">' + (tomorrow ? "Demain" : "Aujourd'hui") + '</div><div class="s">' + (fc.s === "mb" ? "meteoblue" : "Open-Meteo") + "<br>" + hhmm(fc.t) + "</div></div>";
+  var h = '<div class="hd"><div class="lbl">Prévision</div><div class="j">' + (tomorrow ? "Demain" : "Aujourd'hui") + '</div><div class="s">' + (fc.s === "mb" ? "meteoblue" : "Météo-France<br>AROME") + "<br>" + hhmm(fc.t) + "</div></div>";
   PERIODES.forEach(function (P, k) {
     var x = day[1][k];
     if (!x) { h += '<div class="per passe"><div class="nm">' + P[0] + "</div></div>"; return; }
