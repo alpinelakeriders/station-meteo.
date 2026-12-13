@@ -19,7 +19,7 @@ var code = (location.search.match(/[?&]code=([^&]+)/) || [])[1];
 document.getElementById("mode").innerHTML = demo
   ? "Données de démonstration. <a href='?'>Voir les vraies données</a>"
   : "Vraies données (Ecowitt + Linky), dessinées comme sur l'écran. <a href='?demo'>Voir la démo</a> · <a href='/api/etat'>État technique</a>";
-var pages = [["principale", "1. Principale"], ["records", "2. Records"], ["graphes", "3. Courbes 24 h"], ["piscine", "4. Températures & piscine"], ["linky", "5. Électricité Linky"]];
+var pages = [["principale", "1. Principale"], ["linky", "2. Électricité Linky"], ["records", "3. Records"], ["graphes", "4. Courbes 24 h"], ["piscine", "5. Températures & piscine"]];
 var t = Date.now();
 document.getElementById("g").innerHTML = pages.map(function (p) {
   return "<figure><figcaption>" + p[1] + "</figcaption><img loading='lazy' src='/api/screen?page=" + p[0] + (demo ? "&demo" : "") + (code ? "&code=" + code : "") + "&t=" + t + "'></figure>";

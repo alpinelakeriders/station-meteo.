@@ -77,7 +77,7 @@ Réglages modifiables par variables Vercel (puis Redeploy) :
 | `TRMNL_RAFRAICHISSEMENT` | `180` | secondes entre deux rafraîchissements le jour |
 | `TRMNL_NUIT_DEBUT` / `TRMNL_NUIT_FIN` | `22` / `5` | heures de veille |
 | `TRMNL_RETOUR_PRINCIPALE_MIN` | `10` | minutes avant retour sur la page principale |
-| `TRMNL_PAGES` | `principale,records,graphes,piscine,linky` | pages et ordre au bouton |
+| `TRMNL_PAGES` | `principale,linky,records,graphes,piscine` | pages et ordre au bouton |
 | `TRMNL_MAC` | vide | si rempli, seul ce TRMNL est servi |
 | `ALTITUDE`, `LIEU`, `CAPTEUR_PISCINE`, `PLUVIOMETRE`, `LATITUDE`, `LONGITUDE` | `250`, `Le Touvet`, `temp_and_humidity_ch1`, `wh40h`, `45.357`, `5.951` | comme dans l'ancien plugin |
 

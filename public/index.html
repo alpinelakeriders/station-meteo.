@@ -121,8 +121,8 @@ body { background: radial-gradient(120% 90% at 10% 0%, #15233d 0%, var(--bg) 60%
 .astre .lune svg { width: 4.4rem; height: 4.4rem; margin-top: 0.3rem; }
 .astre .lune .n { font-size: 0.85rem; color: var(--mute); line-height: 1.25; }
 
-.tiles { grid-row: 3; grid-column: 1 / span 3; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
-.tile .v { font-size: 3.3rem; font-weight: 700; line-height: 1.05; margin-top: 0.3rem; }
+.tiles { grid-row: 3; grid-column: 1 / span 3; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; }
+.tile .v { font-size: 2.75rem; font-weight: 700; line-height: 1.05; margin-top: 0.3rem; }
 .tile .v .u { font-size: 0.42em; }
 .tile .v .fl { font-size: 0.6em; margin-left: 0.15em; }
 .tile .sub { margin-top: 0.2rem; line-height: 1.45; }
@@ -268,10 +268,24 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
         <div class="card tile"><div class="lbl">Piscine</div><div class="mini" id="pool-mini"></div><div class="v" id="pool-v" style="color:var(--pool)">–<span class="u">°C</span></div><div class="sub" id="pool-sub"></div></div>
         <div class="card tile"><div class="lbl">Pression <b>mer</b></div><div class="mini" id="p-mini"></div><div class="v" id="p-v">–<span class="u">hPa</span></div><div class="sub" id="p-sub"></div></div>
         <div class="card tile"><div class="lbl">Air · Soleil</div><div class="v" id="air-v">–</div><div class="sub" id="air-sub"></div></div>
+        <div class="card tile" id="tile-elec"><div class="lbl">Électricité <b id="el-j">hier</b></div><div class="v" id="el-v" style="color:var(--elec)">–<span class="u">kWh</span></div><div class="sub" id="el-sub"></div></div>
       </div>
     </div>
   </section>
 
+  <!-- 2. ÉLECTRICITÉ LINKY -->
+  <section class="page" id="p-elec">
+    <div class="top"><span class="titre">Électricité</span><span class="date" id="lk-maj">Linky · données Enedis de la veille</span><span class="sp"></span>
+      <span class="etat" data-k="etat"><i></i><span data-k="etat_txt">…</span></span><span class="heure" data-k="heure"></span></div>
+    <div class="g-elec">
+      <div class="kpis"><div class="card kpi" id="lk-k0"></div><div class="card kpi" id="lk-k1"></div><div class="card kpi" id="lk-k2"></div></div>
+      <div class="card lk-chart"><div class="hd"><span class="lbl">Jour par jour <b>31 derniers jours, kWh</b></span><span class="leg"><i style="background:var(--elec)"></i>semaine<i style="background:#a78bfa"></i>week-end</span></div><div class="lk-bars" id="lk-jours"></div></div>
+      <div class="lk-bas">
+        <div class="card lk-chart"><div class="hd"><span class="lbl">Mois par mois <b>kWh</b></span></div><div class="lk-bars" id="lk-mois"></div></div>
+        <div class="card lk-ans"><div class="lbl">Par année <b>kWh</b></div><div id="lk-ans"></div></div>
+      </div>
+    </div>
+  </section>
   <!-- 2. GRAPHES 24 H -->
   <section class="page" id="p-graph">
     <div class="top"><span class="titre">Courbes 24 h</span><span class="date" data-k="date"></span><span class="sp"></span>
@@ -314,7 +328,6 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
       <div class="card tcard"><div class="lbl">Soleil · UV</div><div class="big" id="tc-sol">–</div><div class="sub" id="tc-sol-s"></div><div class="spark" id="tc-sol-g"></div></div>
     </div>
   </section>
-  <!-- 6. ÉLECTRICITÉ (inséré après les spots, voir plus bas) -->
   <!-- 5. VENT AUX SPOTS -->
   <section class="page" id="p-spots">
     <div class="top"><span class="titre">Vent aux spots</span><span class="date">balises Pioupiou / OpenWindMap</span><span class="sp"></span>
@@ -322,19 +335,6 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
     <div class="g-spots">
       <div class="card spot" id="spot-0"></div>
       <div class="card spot" id="spot-1"></div>
-    </div>
-  </section>
-  <!-- 6. ÉLECTRICITÉ LINKY -->
-  <section class="page" id="p-elec">
-    <div class="top"><span class="titre">Électricité</span><span class="date" id="lk-maj">Linky · données Enedis de la veille</span><span class="sp"></span>
-      <span class="etat" data-k="etat"><i></i><span data-k="etat_txt">…</span></span><span class="heure" data-k="heure"></span></div>
-    <div class="g-elec">
-      <div class="kpis"><div class="card kpi" id="lk-k0"></div><div class="card kpi" id="lk-k1"></div><div class="card kpi" id="lk-k2"></div></div>
-      <div class="card lk-chart"><div class="hd"><span class="lbl">Jour par jour <b>31 derniers jours, kWh</b></span><span class="leg"><i style="background:var(--elec)"></i>semaine<i style="background:#a78bfa"></i>week-end</span></div><div class="lk-bars" id="lk-jours"></div></div>
-      <div class="lk-bas">
-        <div class="card lk-chart"><div class="hd"><span class="lbl">Mois par mois <b>kWh</b></span></div><div class="lk-bars" id="lk-mois"></div></div>
-        <div class="card lk-ans"><div class="lbl">Par année <b>kWh</b></div><div id="lk-ans"></div></div>
-      </div>
     </div>
   </section>
 </div>
@@ -956,10 +956,7 @@ function render() {
   set("air-sub", (c.pm === null ? "" : "PM2.5 <b>" + fr(c.pm, 0) + " µg/m³</b><br>") + "<b>" + fr(c.sol, 0) + "</b> W/m² · UV <span class='chip' style='background:" + uvCol(c.uv) + "'>" + fr(c.uv, 0) + "</span>");
 
   S.c = c; S.H = H; S.steps = steps; S.r24 = r24;
-  if (pageIdx === 1) renderGraphs();
-  if (pageIdx === 2) renderRecords();
-  if (pageIdx === 3) renderTemps();
-  if (pageIdx === 4) renderSpots();
+  renderPage(pageIdx);
 }
 
 function renderForecast(now) {
@@ -1107,13 +1104,16 @@ function showErr(t) { var e = $("erreur"); e.textContent = t; e.style.display = 
 
 // ---------- pages, gestes, veille ----------
 var pageIdx = 0, lastTouch = Date.now();
+function pageId(i) { var el = $("pager").children[i === undefined ? pageIdx : i]; return el ? el.id : ""; }
+function renderPage(i) { var id = pageId(i);
+  if (id === "p-graph") renderGraphs(); else if (id === "p-rec") renderRecords(); else if (id === "p-temp") renderTemps(); else if (id === "p-spots") renderSpots(); else if (id === "p-elec") renderLinky(); }
 var pager = $("pager");
 pager.addEventListener("scroll", function () {
   var i = Math.round(pager.scrollLeft / pager.clientWidth);
   if (i !== pageIdx) {
     pageIdx = i;
     var dots = $("dots").children; for (var k = 0; k < dots.length; k++) dots[k].className = k === i ? "on" : "";
-    if (i === 1) renderGraphs(); if (i === 2) renderRecords(); if (i === 3) renderTemps(); if (i === 4) renderSpots(); if (i === 5) renderLinky();
+    renderPage(i);
   }
 }, { passive: true });
 document.addEventListener("touchstart", function () { lastTouch = Date.now(); $("nuit").style.opacity = 0; }, { passive: true });
@@ -1162,7 +1162,7 @@ function explain(err) {
 var busy = false;
 function tick(force) {
   if (busy) return;
-  if (!hasKeys() && !DEMO) { fetchSpots(force).then(function () { render(); if (pageIdx === 4) renderSpots(); }); render(); return; }
+  if (!hasKeys() && !DEMO) { fetchSpots(force).then(function () { render(); if (pageId() === "p-spots") renderSpots(); }); render(); return; }
   busy = true;
   var now = nowS();
   fetchRT().then(function () {
@@ -1187,10 +1187,17 @@ function fetchLinky(force) {
   if (location.protocol.indexOf("http") !== 0) return Promise.resolve();
   if (!force && LK && Date.now() - lkAt < 30 * 60000) return Promise.resolve();
   return getJSON(location.origin + "/api/linky" + (DEMO ? "?demo" : (CFG.code ? "?code=" + encodeURIComponent(CFG.code) : "")), 20000)
-    .then(function (j) { LK = j; lkAt = Date.now(); if (pageIdx === 5) renderLinky(); }, function () {});
+    .then(function (j) { LK = j; lkAt = Date.now(); renderElecTile(); if (pageId() === "p-elec") renderLinky(); }, function () {});
 }
 function lkFmt(v, d) { if (v === null || v === undefined) return "–"; return Number(v).toFixed(d).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 function lkVs(p, txt) { if (p === null || p === undefined) return ""; var c = p > 0 ? "up" : p < 0 ? "down" : ""; return '<b class="' + c + '">' + (p > 0 ? "+" : p < 0 ? "−" : "±") + Math.abs(p) + " %</b> " + txt; }
+function renderElecTile() {
+  if (!LK || !LK.ok || !LK.dernier) { set("el-v", '–<span class="u">kWh</span>'); set("el-sub", LK && !LK.ok ? esc(LK.err || "") : ""); return; }
+  var d = LK.dernier;
+  set("el-j", esc(d.txt.split(" ")[0]));
+  set("el-v", d.v + '<span class="u">kWh</span>');
+  set("el-sub", lkVs(d.ecart7, "vs 7 j") + "<br>Mois <b>" + LK.mois_cour.v + "</b> kWh");
+}
 function renderLinky() {
   if (!LK) { set("lk-k0", '<div class="lbl">Électricité</div><div class="sub" style="margin-top:.6rem">Chargement…</div>'); return; }
   if (!LK.ok) { set("lk-k0", '<div class="lbl">Électricité</div><div class="sub" style="margin-top:.6rem">' + esc(LK.err || "Pas de données Linky") + "</div>"); set("lk-k1", ""); set("lk-k2", ""); return; }
