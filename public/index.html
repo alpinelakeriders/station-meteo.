@@ -302,6 +302,71 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
   .g-elec > .lk-chart { flex: 0 0 18rem; } .lk-bas .lk-chart { flex: 0 0 17rem; }
   .lk-bars .b span, .lk-bars .b em { font-size: 0.62rem; }
 }
+
+/* ---------- fenêtre plein écran (clic sur une tuile) ---------- */
+[data-zoom], [data-act] { cursor: pointer; }
+#zoom { position: fixed; inset: 0; z-index: 90; display: none; flex-direction: column; gap: 0.6rem;
+  background: radial-gradient(120% 90% at 10% 0%, #15233d 0%, var(--bg) 60%);
+  padding: calc(0.7rem + env(safe-area-inset-top)) calc(0.9rem + env(safe-area-inset-right)) calc(0.9rem + env(safe-area-inset-bottom)) calc(0.9rem + env(safe-area-inset-left)); }
+#zoom.on { display: flex; }
+#zoom .zh { display: flex; align-items: center; gap: 0.9rem; flex: 0 0 auto; flex-wrap: wrap; row-gap: 0.4rem; }
+#zoom .zt { font-size: 1.5rem; font-weight: 700; }
+#zoom .zv { font-size: 1.5rem; font-weight: 700; }
+#zoom .zpers { display: flex; gap: 0.35rem; background: #111a2b; border: 1px solid var(--line); border-radius: 0.7rem; padding: 0.2rem; }
+#zoom .zpers span { font-size: 1.05rem; font-weight: 700; color: var(--mute); padding: 0.35rem 0.8rem; border-radius: 0.5rem; }
+#zoom .zpers span.on { background: #3d7bff; color: #fff; }
+#zoom .zx { font-size: 1.6rem; line-height: 1; color: var(--txt); background: #26334b; border-radius: 50%; width: 2.6rem; height: 2.6rem; display: flex; align-items: center; justify-content: center; }
+#zoom .zst { display: flex; gap: 0.5rem; flex: 0 0 auto; flex-wrap: wrap; }
+#zoom .zst .s { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line); border-radius: 0.8rem; padding: 0.45rem 0.8rem; min-width: 7.5rem; flex: 1 1 auto; }
+#zoom .zst .s .k { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.07em; color: var(--mute); text-transform: uppercase; }
+#zoom .zst .s .n { font-size: 1.6rem; font-weight: 700; line-height: 1.15; } #zoom .zst .s .n .u { font-size: 0.55em; }
+#zoom .zst .s .d { font-size: 0.85rem; color: var(--mute); }
+#zoom .zbody { flex: 1; display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; }
+#zoom .zc { flex: 2; display: flex; flex-direction: column; min-height: 0; background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line); border-radius: 1rem; padding: 0.6rem 0.8rem 0.4rem; }
+#zoom .zrow { flex: 1; display: flex; gap: 0.6rem; min-height: 0; }
+#zoom .zrow .zc { flex: 1; }
+#zoom .zl { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; color: var(--mute); text-transform: uppercase; display: flex; gap: 0.8rem; align-items: center; }
+#zoom .zl b { color: var(--dim); font-weight: 600; text-transform: none; letter-spacing: 0.02em; }
+#zoom .zl .leg { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
+#zoom .zl .leg i { display: inline-block; width: 0.9rem; height: 0.25rem; border-radius: 0.2rem; vertical-align: middle; margin: 0 0.25rem 0 0.6rem; }
+#zoom .zplot { flex: 1; position: relative; margin-top: 0.3rem; min-height: 0; touch-action: pan-y; }
+#zoom .zplot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#zoom .zcur { position: absolute; top: 0; bottom: 22px; width: 0; border-left: 1.5px solid rgba(242,245,250,0.7); pointer-events: none; }
+#zoom .zdot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 2px solid #0b1220; pointer-events: none; }
+#zoom .ztip { position: absolute; top: 0; background: rgba(11,18,32,0.94); border: 1px solid #3a4864; border-radius: 0.6rem; padding: 0.35rem 0.6rem; font-size: 0.95rem; white-space: nowrap; pointer-events: none; z-index: 2; }
+#zoom .ztip .h { color: var(--mute); font-size: 0.8rem; font-weight: 700; }
+#zoom .ztip i { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.35rem; }
+#zoom .zxtra { width: 27rem; flex: 0 0 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line); border-radius: 1rem; padding: 0.6rem 0.8rem; font-size: 1rem; }
+#zoom .zxtra:empty { display: none; }
+#zoom .zxtra table { width: 100%; border-collapse: collapse; margin-top: 0.3rem; }
+#zoom .zxtra td, #zoom .zxtra th { padding: 0.28rem 0.3rem; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
+#zoom .zxtra th { font-size: 0.72rem; color: var(--mute); text-transform: uppercase; letter-spacing: 0.05em; border-top: 0; }
+#zoom .zxtra td:first-child, #zoom .zxtra th:first-child { text-align: left; }
+#zoom .zxtra tr.auj td { color: #facc15; font-weight: 700; }
+#zoom .zxtra .note { color: var(--mute); line-height: 1.45; margin-top: 0.2rem; } #zoom .zxtra .note b { color: var(--txt); }
+#zoom .zmsg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--mute); font-size: 1.2rem; pointer-events: none; }
+#zoom.solo .zrow { display: none; } #zoom.solo .zc { flex: 1; }
+#zoom.nox .zxtra { display: none; }
+#zoom.elec #z-c2 { display: none; } #zoom.elec .zxtra { width: auto; flex: 1; }
+#zoom .jours { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); column-gap: 1.4rem; margin-top: 0.3rem; }
+#zoom .jours .j { display: grid; grid-template-columns: 7.5rem 3.6rem 1fr; align-items: center; gap: 0.5rem; padding: 0.22rem 0; border-top: 1px solid var(--line); }
+#zoom .jours .j span { color: var(--mute); } #zoom .jours .j b { text-align: right; }
+#zoom .jours .j i { display: block; height: 0.55rem; border-radius: 0.2rem; }
+@media (orientation: portrait) {
+  #zoom .zbody { flex: 1 1 auto; }
+  #zoom .zrow { flex-direction: column; flex: 1.4; }
+  #zoom .zxtra { width: auto; flex: 1; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #zoom { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #zoom .zt, #zoom .zv { font-size: 1.3rem; }
+  #zoom .zst .s { min-width: 6.5rem; padding: 0.4rem 0.6rem; } #zoom .zst .s .n { font-size: 1.35rem; }
+  #zoom .zbody { flex: 0 0 auto; }
+  #zoom .zc { flex: 0 0 auto; height: 52vh; }
+  #zoom .zrow { flex: 0 0 auto; } #zoom .zrow .zc { height: 32vh; flex: 0 0 auto; }
+  #zoom .zxtra { flex: 0 0 auto; overflow: visible; }
+  #zoom.solo .zc { flex: 0 0 auto; height: 62vh; }
+}
 </style>
 </head>
 <body>
@@ -311,7 +376,7 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
     <div class="top"><span class="lieu" data-k="lieu">Le Touvet</span><span class="date" data-k="date"></span><span class="sp"></span>
       <span class="etat" data-k="etat"><i></i><span data-k="etat_txt">…</span></span><span class="heure" data-k="heure"></span><span class="gear" data-act="reglages">⚙︎</span></div>
     <div class="g-main">
-      <div class="card ext">
+      <div class="card ext" data-zoom="ext">
         <div class="lbl">Extérieur</div>
         <div class="big" id="t-big">–<span class="u">°C</span></div>
         <div class="mm"><span class="mn">▼ <span id="t-min">–</span></span><small id="t-minh"></small> &nbsp; <span class="mx">▲ <span id="t-max">–</span></span><small id="t-maxh"></small> <small>24 h</small></div>
@@ -319,7 +384,7 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
         <div class="rec" id="t-rec"></div>
         <div class="spark" id="t-spark"></div>
       </div>
-      <div class="card vent">
+      <div class="card vent" data-zoom="vent">
         <div class="lbl">Vent</div>
         <div class="comp" id="w-comp"></div>
         <div class="v" id="w-v">–<span class="u">km/h</span></div>
@@ -327,7 +392,7 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
         <div class="raf">Rafale <span id="w-g">–</span><span class="u"> km/h</span> · <span id="w-gkt">–</span><span class="u"> nds</span></div>
         <div class="lines" id="w-lines"></div>
       </div>
-      <div class="card int">
+      <div class="card int" data-zoom="int">
         <div class="lbl">Intérieur</div>
         <div class="big" id="i-big">–<span class="u">°C</span></div>
         <div class="mm"><span class="mn">▼ <span id="i-min">–</span></span> &nbsp; <span class="mx">▲ <span id="i-max">–</span></span> <small>24 h</small></div>
@@ -335,16 +400,16 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
         <div class="spark" id="i-spark"></div>
       </div>
       <div class="card prev" id="prev"></div>
-      <div class="card astre">
+      <div class="card astre" data-zoom="sol">
         <div class="sol"><div class="lbl">Soleil</div><div class="t" id="sol"></div></div>
         <div class="lune" id="lune"></div>
       </div>
       <div class="tiles">
-        <div class="card tile pluie" id="tile-pluie"><div class="lbl">Pluie <b>1 h</b></div><div class="v" id="r-1h">–<span class="u">mm</span></div><div class="sub" id="r-sub"></div></div>
-        <div class="card tile"><div class="lbl">Piscine</div><div class="mini" id="pool-mini"></div><div class="v" id="pool-v" style="color:var(--pool)">–<span class="u">°C</span></div><div class="sub" id="pool-sub"></div></div>
-        <div class="card tile"><div class="lbl">Pression <b>mer</b></div><div class="mini" id="p-mini"></div><div class="v" id="p-v">–<span class="u">hPa</span></div><div class="sub" id="p-sub"></div></div>
-        <div class="card tile"><div class="lbl">Air · Soleil</div><div class="v" id="air-v">–</div><div class="sub" id="air-sub"></div></div>
-        <div class="card tile" id="tile-elec"><div class="lbl">Électricité <b id="el-j">hier</b></div><div class="v" id="el-v" style="color:var(--elec)">–<span class="u">kWh</span></div><div class="sub" id="el-sub"></div></div>
+        <div class="card tile pluie" id="tile-pluie" data-zoom="pluie"><div class="lbl">Pluie <b>1 h</b></div><div class="v" id="r-1h">–<span class="u">mm</span></div><div class="sub" id="r-sub"></div></div>
+        <div class="card tile" data-zoom="pool"><div class="lbl">Piscine</div><div class="mini" id="pool-mini"></div><div class="v" id="pool-v" style="color:var(--pool)">–<span class="u">°C</span></div><div class="sub" id="pool-sub"></div></div>
+        <div class="card tile" data-zoom="pres"><div class="lbl">Pression <b>mer</b></div><div class="mini" id="p-mini"></div><div class="v" id="p-v">–<span class="u">hPa</span></div><div class="sub" id="p-sub"></div></div>
+        <div class="card tile" data-zoom="sol"><div class="lbl">Air · Soleil</div><div class="v" id="air-v">–</div><div class="sub" id="air-sub"></div></div>
+        <div class="card tile" id="tile-elec" data-zoom="elec"><div class="lbl">Électricité <b id="el-j">hier</b></div><div class="v" id="el-v" style="color:var(--elec)">–<span class="u">kWh</span></div><div class="sub" id="el-sub"></div></div>
       </div>
     </div>
   </section>
@@ -355,7 +420,7 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
       <span class="etat" data-k="etat"><i></i><span data-k="etat_txt">…</span></span><span class="heure" data-k="heure"></span></div>
     <div class="g-elec">
       <div class="kpis"><div class="card kpi" id="lk-k0"></div><div class="card kpi" id="lk-k1"></div><div class="card kpi" id="lk-k2"></div></div>
-      <div class="card lk-chart"><div class="hd"><span class="lbl">Jour par jour <b>31 derniers jours, kWh</b></span><span class="leg"><i style="background:var(--elec)"></i>semaine<i style="background:#a78bfa"></i>week-end</span></div><div class="lk-bars" id="lk-jours"></div></div>
+      <div class="card lk-chart" data-zoom="elec"><div class="hd"><span class="lbl">Jour par jour <b>31 derniers jours, kWh</b></span><span class="leg"><i style="background:var(--elec)"></i>semaine<i style="background:#a78bfa"></i>week-end</span></div><div class="lk-bars" id="lk-jours"></div></div>
       <div class="lk-bas">
         <div class="card lk-chart"><div class="hd"><span class="lbl">Mois par mois <b>kWh</b></span></div><div class="lk-bars" id="lk-mois"></div></div>
         <div class="card lk-ans"><div class="lbl">Par année <b>kWh</b></div><div id="lk-ans"></div></div>
@@ -367,10 +432,10 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
     <div class="top"><span class="titre">Courbes 24 h</span><span class="date" data-k="date"></span><span class="sp"></span>
       <span class="etat" data-k="etat"><i></i><span data-k="etat_txt">…</span></span><span class="heure" data-k="heure"></span></div>
     <div class="g-graph">
-      <div class="card chart"><div class="hd"><span class="lbl">Températures</span><span class="val" id="gc-t"></span><span class="leg"><i style="background:var(--hot)"></i>extérieur<i style="background:#a6b3c9"></i>intérieur</span></div><div class="plot" id="g-t"></div></div>
-      <div class="card chart"><div class="hd"><span class="lbl">Vent</span><span class="val" id="gc-w"></span><span class="leg"><i style="background:var(--wind)"></i>moyen<i style="background:var(--gust)"></i>rafales km/h</span></div><div class="plot" id="g-w"></div></div>
-      <div class="card chart"><div class="hd"><span class="lbl">Pression <b>niveau de la mer</b></span><span class="val" id="gc-p"></span><span class="leg">hPa</span></div><div class="plot" id="g-p"></div></div>
-      <div class="card chart"><div class="hd"><span class="lbl">Pluie</span><span class="val" id="gc-r"></span><span class="leg"><i style="background:var(--rain)"></i>mm par heure<i style="background:#9cc8ff"></i>cumul</span></div><div class="plot" id="g-r"></div></div>
+      <div class="card chart" data-zoom="ext"><div class="hd"><span class="lbl">Températures</span><span class="val" id="gc-t"></span><span class="leg"><i style="background:var(--hot)"></i>extérieur<i style="background:#a6b3c9"></i>intérieur</span></div><div class="plot" id="g-t"></div></div>
+      <div class="card chart" data-zoom="vent"><div class="hd"><span class="lbl">Vent</span><span class="val" id="gc-w"></span><span class="leg"><i style="background:var(--wind)"></i>moyen<i style="background:var(--gust)"></i>rafales km/h</span></div><div class="plot" id="g-w"></div></div>
+      <div class="card chart" data-zoom="pres"><div class="hd"><span class="lbl">Pression <b>niveau de la mer</b></span><span class="val" id="gc-p"></span><span class="leg">hPa</span></div><div class="plot" id="g-p"></div></div>
+      <div class="card chart" data-zoom="pluie"><div class="hd"><span class="lbl">Pluie</span><span class="val" id="gc-r"></span><span class="leg"><i style="background:var(--rain)"></i>mm par heure<i style="background:#9cc8ff"></i>cumul</span></div><div class="plot" id="g-r"></div></div>
     </div>
   </section>
 
@@ -392,16 +457,16 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
     <div class="top"><span class="titre">Températures &amp; piscine</span><span class="date" data-k="date"></span><span class="sp"></span>
       <span class="etat" data-k="etat"><i></i><span data-k="etat_txt">…</span></span><span class="heure" data-k="heure"></span></div>
     <div class="g-temp">
-      <div class="card pool-big">
+      <div class="card pool-big" data-zoom="pool">
         <div class="lbl">Piscine <b id="pb-bat"></b></div>
         <div class="big" id="pb-v">–<span class="u">°C</span></div>
         <div class="sub" id="pb-sub" style="font-size:1.15rem;margin-top:.3rem"></div>
         <div class="plot" id="g-pool"></div>
       </div>
-      <div class="card tcard"><div class="lbl">Extérieur</div><div class="big" id="tc-ext">–</div><div class="sub" id="tc-ext-s"></div><div class="spark" id="tc-ext-g"></div></div>
-      <div class="card tcard"><div class="lbl">Intérieur</div><div class="big" id="tc-int">–</div><div class="sub" id="tc-int-s"></div><div class="spark" id="tc-int-g"></div></div>
+      <div class="card tcard" data-zoom="ext"><div class="lbl">Extérieur</div><div class="big" id="tc-ext">–</div><div class="sub" id="tc-ext-s"></div><div class="spark" id="tc-ext-g"></div></div>
+      <div class="card tcard" data-zoom="int"><div class="lbl">Intérieur</div><div class="big" id="tc-int">–</div><div class="sub" id="tc-int-s"></div><div class="spark" id="tc-int-g"></div></div>
       <div class="card tcard"><div class="lbl">Qualité de l'air <b>PM2.5</b></div><div class="big" id="tc-air">–</div><div class="sub" id="tc-air-s"></div><div class="gauge"><i id="tc-air-g" style="left:0"></i></div><div class="spark" id="tc-air-c" style="height:38%"></div></div>
-      <div class="card tcard"><div class="lbl">Soleil · UV</div><div class="big" id="tc-sol">–</div><div class="sub" id="tc-sol-s"></div><div class="spark" id="tc-sol-g"></div></div>
+      <div class="card tcard" data-zoom="sol"><div class="lbl">Soleil · UV</div><div class="big" id="tc-sol">–</div><div class="sub" id="tc-sol-s"></div><div class="spark" id="tc-sol-g"></div></div>
     </div>
   </section>
   <!-- 5. VENT AUX SPOTS -->
@@ -416,6 +481,14 @@ table.rec td:first-child { text-align: left; font-size: 0.98rem; color: var(--mu
 </div>
 <div id="dots"><span class="on"></span><span></span><span></span><span></span><span></span><span></span></div>
 <div id="erreur"></div>
+<div id="zoom"><div class="zh"><span class="zt" id="z-t"></span><span class="zv" id="z-v"></span><span class="sp"></span><span class="zpers" id="z-pers"></span><span class="zx" data-act="zclose">✕</span></div>
+  <div class="zst" id="z-st"></div>
+  <div class="zbody" id="z-body">
+    <div class="zc" id="z-c1"><div class="zl" id="z-l1"></div><div class="zplot" id="z-p1"></div></div>
+    <div class="zrow" id="z-row"><div class="zc" id="z-c2"><div class="zl" id="z-l2"></div><div class="zplot" id="z-p2"></div></div><div class="zxtra" id="z-x"></div></div>
+  </div>
+  <div class="zmsg" id="z-msg"></div>
+</div>
 <div id="nuit"></div>
 
 <div id="reglages"><div class="box">
@@ -825,30 +898,27 @@ function spark(pts, color, id, minSpan) {
 // Grand graphique 24 h : séries [{pts, color, width, dash, area}], axes en unités réelles
 function chart(el, sets, opt) {
   var box = el.getBoundingClientRect(), W = Math.max(100, box.width), Hh = Math.max(60, box.height);
-  var L = 38, R = 8, T = opt.top || 8, B = 22, now = nowS(), t0 = now - 86400;
+  var L = opt.L || 38, R = 8, T = opt.top || 8, B = 22, now = nowS(), t1 = opt.t1 || now, t0 = opt.t0 || t1 - 86400, span = t1 - t0, fs = opt.fs || 12;
   var all = []; sets.forEach(function (s) { s.pts.forEach(function (p) { all.push(p[1]); }); });
   var r = opt.range || range(all, opt.minSpan || 2, opt.floor0);
-  var x = function (t) { return L + (t - t0) / 86400 * (W - L - R); };
+  var x = function (t) { return L + (t - t0) / span * (W - L - R); };
   var y = function (v) { return T + (1 - (v - r[0]) / (r[1] - r[0])) * (Hh - T - B); };
   var g = "", i;
   // grille horizontale
   var step = niceStep((r[1] - r[0]) / 4);
   for (var v = Math.ceil(r[0] / step) * step; v <= r[1] + 1e-9; v += step) {
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="#26334b" stroke-width="1"/>';
-    g += '<text x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" fill="#8d9bb3" font-size="12" text-anchor="end">' + fr(v, step < 1 ? 1 : 0) + "</text>";
+    g += '<text x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" fill="#8d9bb3" font-size="' + fs + '" text-anchor="end">' + fr(v, step < 1 ? 1 : 0) + "</text>";
   }
   if (opt.zero && r[0] < 0 && r[1] > 0) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#5ab0ff" stroke-width="1.5" stroke-dasharray="5 4"/>';
-  // repères horaires (toutes les 3 h)
-  for (var t = Math.ceil(t0 / 3600) * 3600; t < now; t += 3600) {
-    var hr = new Date(t * 1000).getHours();
-    if (hr % 3) continue;
-    g += '<line x1="' + x(t).toFixed(1) + '" x2="' + x(t).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '" stroke="' + (hr === 0 ? "#3a4864" : "#1d2940") + '" stroke-width="1"/>';
-    g += '<text x="' + x(t).toFixed(1) + '" y="' + (Hh - 5) + '" fill="#8d9bb3" font-size="12" text-anchor="middle">' + pad(hr) + "h</text>";
-  }
+  // repères de temps (toutes les 3 h sur 24 h, par jour ou par mois au-delà)
+  g += timeGrid(t0, t1, x, T, Hh - B, Hh - 5, fs);
+  if (opt.vline) g += '<line x1="' + x(opt.vline[0]).toFixed(1) + '" x2="' + x(opt.vline[0]).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '" stroke="#facc15" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+    '<text x="' + (x(opt.vline[0]) + (x(opt.vline[0]) > W - 90 ? -5 : 5)).toFixed(1) + '" y="' + (T + fs + 2) + '" fill="#facc15" font-size="' + fs + '" font-weight="700" text-anchor="' + (x(opt.vline[0]) > W - 90 ? "end" : "start") + '">' + opt.vline[1] + "</text>";
   if (opt.bars) opt.bars.forEach(function (b) {
     if (b[1] <= 0) return;
-    var x1 = x(b[0] - 3600) + 1, x2 = x(b[0]) - 1;
-    g += '<rect x="' + x1.toFixed(1) + '" y="' + y(b[1]).toFixed(1) + '" width="' + Math.max(1, x2 - x1).toFixed(1) + '" height="' + (y(r[0]) - y(b[1])).toFixed(1) + '" rx="2" fill="#3d9bff"/>';
+    var bw = b[2] || 3600, x1 = x(b[0] - bw) + (bw >= 3600 && x(b[0]) - x(b[0] - bw) > 3 ? 1 : 0), x2 = x(b[0]) - (x(b[0]) - x(b[0] - bw) > 3 ? 1 : 0);
+    g += '<rect x="' + x1.toFixed(1) + '" y="' + y(b[1]).toFixed(1) + '" width="' + Math.max(1, x2 - x1).toFixed(1) + '" height="' + (y(r[0]) - y(b[1])).toFixed(1) + '" rx="' + (x2 - x1 > 6 ? 2 : 0) + '" fill="' + (b[3] || "#3d9bff") + '"/>';
   });
   sets.forEach(function (s, k) {
     if (s.pts.length < 2) return;
@@ -864,10 +934,10 @@ function chart(el, sets, opt) {
   if (opt.marks && sets[0].pts.length > 1) {
     var e = extremes(sets[0].pts);
     [[e.mx, opt.markMax || "#ff8a3d", -9], [e.mn, opt.markMin || "#5ab0ff", 19]].forEach(function (m) {
-      if (!m[0] || m[1] === "none") return;
+      if (!m[0] || m[1] === "none" || (m[2] > 0 && e.mn && e.mx && e.mn[1] === e.mx[1])) return;
       var mx = x(m[0][0]), my = y(m[0][1]), anchor = mx < L + 50 ? "start" : mx > W - 60 ? "end" : "middle";
       g += '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="4" fill="' + m[1] + '" stroke="#0b1220" stroke-width="2"/>';
-      g += '<text x="' + mx.toFixed(1) + '" y="' + (my + m[2]).toFixed(1) + '" fill="' + m[1] + '" font-size="13" font-weight="700" text-anchor="' + anchor + '">' + fr(m[0][1], opt.markDec === undefined ? 1 : opt.markDec) + " · " + hhmm(m[0][0]) + "</text>";
+      g += '<text x="' + mx.toFixed(1) + '" y="' + (my + m[2]).toFixed(1) + '" fill="' + m[1] + '" font-size="' + (fs + 1) + '" font-weight="700" text-anchor="' + anchor + '">' + (sets[0].fmt ? sets[0].fmt(m[0][1]) : fr(m[0][1], opt.markDec === undefined ? 1 : opt.markDec)) + " · " + tLab(m[0][0], span) + "</text>";
     });
   }
   if (opt.arrows) opt.arrows.forEach(function (a) {
@@ -875,6 +945,46 @@ function chart(el, sets, opt) {
     g += '<g transform="translate(' + ax.toFixed(1) + "," + (T - 2) + ") rotate(" + rot + ')"><path d="M0,-7 L5,6 L0,3 L-5,6 Z" fill="#cfd8e8"/></g>';
   });
   el.innerHTML = '<svg viewBox="0 0 ' + W.toFixed(0) + " " + Hh.toFixed(0) + '">' + g + "</svg>";
+  el._m = { L: L, R: R, W: W, T: T, B: B, Hh: Hh, t0: t0, t1: t1, sets: sets, bars: opt.bars || null, barName: opt.barName, barUnit: opt.barUnit, barDec: opt.barDec, x: x, y: y };
+}
+var JC = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+// étiquette d'un instant : heure seule sur 24 h, jour + heure au-delà
+function tLab(ts, span) { var d = new Date(ts * 1000); return span > 1.6 * 86400 ? d.getDate() + "/" + pad(d.getMonth() + 1) + (span > 40 * 86400 ? "" : " " + hhmm(ts)) : hhmm(ts); }
+function midnight(ts) { var d = new Date(ts * 1000); d.setHours(0, 0, 0, 0); return Math.floor(d.getTime() / 1000); }
+function addDay(ts, n) { var d = new Date(ts * 1000); d.setDate(d.getDate() + n); d.setHours(0, 0, 0, 0); return Math.floor(d.getTime() / 1000); }
+function timeGrid(t0, t1, x, yT, yB, yTxt, fs) {
+  var span = t1 - t0, g = "", t, d;
+  function vl(t, col) { return '<line x1="' + x(t).toFixed(1) + '" x2="' + x(t).toFixed(1) + '" y1="' + yT + '" y2="' + yB + '" stroke="' + col + '" stroke-width="1"/>'; }
+  function tx(t, s) { return '<text x="' + x(t).toFixed(1) + '" y="' + yTxt + '" fill="#8d9bb3" font-size="' + fs + '" text-anchor="middle">' + s + "</text>"; }
+  if (span <= 1.6 * 86400) {
+    for (t = Math.ceil(t0 / 3600) * 3600; t < t1; t += 3600) {
+      var hr = new Date(t * 1000).getHours();
+      if (hr % 3) continue;
+      g += vl(t, hr === 0 ? "#3a4864" : "#1d2940") + tx(t, pad(hr) + "h");
+    }
+  } else if (span <= 10.5 * 86400) {
+    for (t = midnight(t0); t < t1; t = addDay(t, 1)) {
+      if (t > t0) g += vl(t, "#3a4864");
+      if (span <= 4.5 * 86400) { [6, 12, 18].forEach(function (h) { var u = t + h * 3600; if (u > t0 && u < t1) g += vl(u, "#1d2940"); }); }
+      var mid = t + 43200; d = new Date(mid * 1000);
+      if (mid > t0 + 3 * 3600 && mid < t1 - 3 * 3600) g += tx(mid, JC[d.getDay()] + " " + d.getDate());
+    }
+  } else if (span <= 50 * 86400) {
+    for (t = midnight(t0); t < t1; t = addDay(t, 1)) {
+      d = new Date(t * 1000);
+      if (t <= t0) continue;
+      g += vl(t, d.getDay() === 1 ? "#3a4864" : "#18233a");
+      if (d.getDay() === 1) g += tx(t, d.getDate() + "/" + pad(d.getMonth() + 1));
+    }
+  } else {
+    d = new Date(t0 * 1000); d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    for (; d.getTime() / 1000 < t1; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+      t = d.getTime() / 1000; g += vl(t, "#3a4864");
+      var e = new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime() / 1000, m = (t + Math.min(e, t1)) / 2;
+      if (Math.min(e, t1) - t > 12 * 86400) g += tx(m, MOIS[d.getMonth()].replace(".", "") + (d.getMonth() === 0 ? " " + String(d.getFullYear()).slice(2) : ""));
+    }
+  }
+  return g;
 }
 function niceStep(raw) {
   var p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / p;
@@ -1311,6 +1421,358 @@ function renderLinky() {
 }
 setInterval(function () { fetchLinky(false); }, 5 * 60000);
 setTimeout(function () { fetchLinky(true); }, 1500);
+</script>
+<script>
+// =====================================================================
+//  Fenêtre plein écran : un clic sur une tuile ouvre sa courbe en grand,
+//  avec plusieurs jours au choix et le détail au doigt (glisser sur la courbe).
+// =====================================================================
+var POSE = Date.UTC(2026, 11, 12, 7, 40) / 1000; // pose des capteurs (12/12/2026 8h40), pas de données avant
+var ZK = {
+  ext: { t: "Température extérieure", pers: [1, 3, 7, 30], def: 1 },
+  int: { t: "Température intérieure", pers: [1, 3, 7, 30], def: 1 },
+  vent: { t: "Vent", pers: [1, 3, 7, 30], def: 1 },
+  pres: { t: "Pression atmosphérique", pers: [1, 3, 7, 30], def: 3 },
+  pool: { t: "Piscine", pers: [1, 3, 7, 30], def: 1 },
+  pluie: { t: "Pluie", pers: [1, 3, 7, 30], def: 1 },
+  sol: { t: "Soleil", pers: [1, 3, 7], def: 1 },
+  elec: { t: "Électricité", pers: [31, 90, 365], def: 31 }
+};
+var Z = { open: false, k: null, per: 1, req: 0 };
+var ZH = {}; // historiques longs déjà chargés, par nombre de jours
+var MOISL = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+function perLab(p) { return p === 1 ? "24 h" : p === 365 ? "1 an" : p + " j"; }
+function dLong(ts) { var d = new Date(ts * 1000); return JC[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()]; }
+function hm(min) { min = Math.round(min); return Math.floor(min / 60) + "h" + pad(min % 60); }
+
+function openZoom(k) {
+  if (!ZK[k]) return;
+  Z.open = true; Z.k = k; Z.per = ZK[k].def;
+  $("zoom").className = "on"; lastTouch = Date.now();
+  renderZoom();
+}
+function closeZoom() { Z.open = false; $("zoom").className = ""; ["z-p1", "z-p2"].forEach(function (id) { $(id).innerHTML = ""; }); }
+
+// ---------- historique sur plusieurs jours (Ecowitt choisit le pas : 30 min sur 7 jours, 4 h sur 30 jours) ----------
+function histCb(rt) {
+  var pk = poolKey(rt), ak = airKey(rt), rk = rainKey(rt);
+  var cb = ["outdoor.temperature", "outdoor.humidity", "indoor.temperature", "indoor.humidity", "wind.wind_speed", "wind.wind_gust", "wind.wind_direction",
+    "pressure.absolute", "pressure.relative", rk + ".daily", "solar_and_uvi.solar"];
+  if (rt[pk]) cb.push(pk + ".temperature");
+  if (ak) cb.push(ak + ".pm25");
+  return cb;
+}
+function histSeries(h, rt) {
+  var rk = rainKey(rt), pk = poolKey(rt), ak = airKey(rt);
+  function g(grp, f) { return series(h[grp] && h[grp][f]); }
+  var tH = g("outdoor", "temperature"), pAbs = g("pressure", "absolute");
+  var pSea = parseFloat(CFG.alt) > 0 && pAbs.length ? pAbs.map(function (p) { return [p[0], slp(p[1], nearest(tH, p[0]))]; }).filter(function (p) { return p[1] !== null; }) : g("pressure", "relative");
+  return { t: tH, hum: g("outdoor", "humidity"), ti: g("indoor", "temperature"), hi: g("indoor", "humidity"),
+    v: g("wind", "wind_speed"), g: g("wind", "wind_gust"), dir: g("wind", "wind_direction"), rj: g(rk, "daily"),
+    pool: g(pk, "temperature"), pm: ak ? g(ak, "pm25") : [], sol: g("solar_and_uvi", "solar"), p: pSea };
+}
+function mergeHist(list) { // plusieurs réponses Ecowitt -> une seule
+  var out = {};
+  list.forEach(function (h) { Object.keys(h || {}).forEach(function (grp) { var G = h[grp]; if (!G || typeof G !== "object") return; out[grp] = out[grp] || {};
+    Object.keys(G).forEach(function (f) { if (!G[f] || !G[f].list) return; var o = out[grp][f] || (out[grp][f] = { unit: G[f].unit, list: {} }); Object.keys(G[f].list).forEach(function (t) { o.list[t] = G[f].list[t]; }); }); }); });
+  return out;
+}
+function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+function fetchLong(days) {
+  var rt = S.rt, now = nowS();
+  if (DEMO) return Promise.resolve(DEMO_DATA.hist(now, days, days > 7 ? 14400 : 1800));
+  var from = Math.max(now - days * 86400, POSE), cb = histCb(rt).join(",");
+  var url = function (a, b, cyc) { return "/api/v3/device/history?" + auth() + "&start_date=" + encodeURIComponent(ecoDate(a)) + "&end_date=" + encodeURIComponent(ecoDate(b)) + "&cycle_type=" + cyc + "&call_back=" + cb + UNITS; };
+  var okData = function (j) { return j && j.code === 0 && j.data && Object.keys(j.data).length; };
+  return eco(url(from, now, "auto")).then(function (j) {
+    if (okData(j)) return j.data;
+    throw new Error("auto");
+  }).catch(function () {
+    // repli : une journée à la fois au pas de 5 min (7 jours au plus), l'une après l'autre
+    var spans = [], a = Math.max(from, now - 7 * 86400);
+    for (; a < now; a += 86400 - 60) spans.push([a, Math.min(a + 86400 - 60, now)]);
+    var res = [], p = Promise.resolve();
+    spans.forEach(function (s, i) { p = p.then(function () { return wait(i ? 1100 : 0); }).then(function () { return eco(url(s[0], s[1], "5min")); }).then(function (j) { if (okData(j)) res.push(j.data); }, function () {}); });
+    return p.then(function () { if (!res.length) throw new Error("Historique Ecowitt indisponible"); return mergeHist(res); });
+  });
+}
+// Séries sur « days » jours : historique long + les 24 dernières heures au pas de 5 min
+function zData(days) {
+  if (!S.H || !S.rt) return Promise.reject(new Error("Pas encore de données"));
+  if (days === 1) return Promise.resolve(S.H);
+  var c = ZH[days], now = nowS();
+  var join = function (L) {
+    var out = {}, H = S.H;
+    Object.keys(H).forEach(function (k) { var r = H[k] || [], first = r.length ? r[0][0] : Infinity; out[k] = (L[k] || []).filter(function (p) { return p[0] < first && p[0] >= now - days * 86400; }).concat(r); });
+    return out;
+  };
+  if (c && now - c.at < 900) return Promise.resolve(join(c.s));
+  if (c && c.p) return c.p;
+  var p = fetchLong(days).then(function (h) { ZH[days] = { at: nowS(), s: histSeries(h, S.rt) }; return join(ZH[days].s); }, function (e) { delete ZH[days]; throw e; });
+  ZH[days] = { at: 0, s: c ? c.s : null, p: p };
+  return p;
+}
+
+// ---------- dessin ----------
+function stat(k, n, d) { return '<div class="s"><div class="k">' + k + '</div><div class="n">' + n + '</div><div class="d">' + (d || "&nbsp;") + "</div></div>"; }
+function mean(pts) { if (!pts.length) return null; var s = 0; pts.forEach(function (p) { s += p[1]; }); return s / pts.length; }
+function inWin(pts, t0) { return (pts || []).filter(function (p) { return p[0] >= t0; }); }
+function legend(items) { return '<span class="leg">' + items.map(function (i) { return '<i style="background:' + i[1] + '"></i>' + i[0]; }).join("") + "</span>"; }
+function mnmx(e, dec, u, span) {
+  return [e.mn ? '<span class="mn">' + fr(e.mn[1], dec) + u + "</span>" : "–", e.mn ? tLab(e.mn[0], Math.max(span, 2 * 86400)) : "",
+          e.mx ? '<span class="mx">' + fr(e.mx[1], dec) + u + "</span>" : "–", e.mx ? tLab(e.mx[0], Math.max(span, 2 * 86400)) : ""];
+}
+function windowT(days) { var now = nowS(); return DEMO ? now - days * 86400 : Math.max(now - days * 86400, Math.min(POSE, now - 86400)); }
+
+function renderZoom() {
+  if (!Z.open) return;
+  var k = Z.k, K = ZK[k], req = ++Z.req;
+  set("z-t", K.t);
+  set("z-pers", K.pers.map(function (p) { return '<span data-zper="' + p + '" class="' + (p === Z.per ? "on" : "") + '">' + perLab(p) + "</span>"; }).join(""));
+  if (k === "elec") { zElec(); return; }
+  var c = S.c;
+  if (!c) { set("z-msg", "Pas encore de données"); return; }
+  var cached = Z.per === 1 || (ZH[Z.per] && ZH[Z.per].s && nowS() - ZH[Z.per].at < 900);
+  set("z-msg", cached ? "" : "Chargement de l'historique…");
+  zData(Z.per).then(function (D) {
+    if (req !== Z.req || !Z.open) return;
+    set("z-msg", "");
+    var t0 = Z.per === 1 ? nowS() - 86400 : windowT(Z.per), t1 = nowS();
+    ZDRAW[k](D, c, t0, t1);
+  }, function (e) { if (req === Z.req) set("z-msg", esc(e.message || "Erreur")); });
+}
+function layout(solo, extra, cls) { if (extra) set("z-x", "&nbsp;"); $("zoom").className = "on" + (solo ? " solo" : "") + (extra ? "" : " nox") + (cls ? " " + cls : ""); }
+var ZO = { fs: 13, L: 44 };
+function opt(o) { var r = { fs: ZO.fs, L: ZO.L }; Object.keys(o).forEach(function (k) { r[k] = o[k]; }); return r; }
+
+var ZDRAW = {
+  ext: function (D, c, t0, t1) {
+    var T = inWin(D.t, t0), Hu = inWin(D.hum, t0), e = extremes(T), m = mnmx(e, 1, "°", t1 - t0), ra = REC.r.a;
+    set("z-v", '<span style="color:' + tColor(c.t) + '">' + fr(c.t) + "°C</span>");
+    set("z-st", stat("Maintenant", '<span style="color:' + tColor(c.t) + '">' + fr(c.t) + '</span><span class="u">°C</span>', "ressenti " + fr(c.res) + "° · rosée " + fr(c.ros) + "°") +
+      stat("Mini " + perLab(Z.per), m[0], m[1]) + stat("Maxi " + perLab(Z.per), m[2], m[3]) + stat("Moyenne", fr(mean(T)) + '<span class="u">°C</span>', "amplitude " + (e.mn ? fr(e.mx[1] - e.mn[1]) + "°" : "–")) +
+      stat("Records", (ra.tn ? '<span class="mn">' + fr(ra.tn[0]) + "°</span> " : "– ") + (ra.tx ? '<span class="mx">' + fr(ra.tx[0]) + "°</span>" : "–"), ra.tn ? ddmmyy(ra.tn[1]) + " · " + (ra.tx ? ddmmyy(ra.tx[1]) : "") : "") +
+      stat("Humidité", fr(c.hum, 0) + '<span class="u">%</span>', ""));
+    layout(false, false);
+    set("z-l1", "Température <b>°C</b>" + legend([["extérieur", "#ff8a3d"], ["intérieur", "#a6b3c9"]]));
+    chart($("z-p1"), [{ pts: T, color: "#ff8a3d", width: 3, area: 0.25, name: "Extérieur", unit: "°", dec: 1 }, { pts: inWin(D.ti, t0), color: "#a6b3c9", width: 1.5, dash: "6 5", name: "Intérieur", unit: "°", dec: 1 }],
+      opt({ t0: t0, t1: t1, minSpan: 4, zero: true, marks: true }));
+    set("z-l2", "Humidité extérieure <b>%</b>");
+    chart($("z-p2"), [{ pts: Hu, color: "#5ab0ff", width: 2.2, area: 0.2, name: "Humidité", unit: " %", dec: 0 }], opt({ t0: t0, t1: t1, minSpan: 10, marks: true, markDec: 0, markMax: "#9cc8ff", markMin: "#9cc8ff" }));
+  },
+  int: function (D, c, t0, t1) {
+    var T = inWin(D.ti, t0), e = extremes(T), m = mnmx(e, 1, "°", t1 - t0), ra = REC.r.a, eh = extremes(inWin(D.hi, t0));
+    set("z-v", '<span style="color:' + tColor(c.ti) + '">' + fr(c.ti) + "°C</span>");
+    set("z-st", stat("Maintenant", '<span style="color:' + tColor(c.ti) + '">' + fr(c.ti) + '</span><span class="u">°C</span>', c.t !== null && c.ti !== null ? "écart avec dehors " + fr(c.ti - c.t) + "°" : "") +
+      stat("Mini " + perLab(Z.per), m[0], m[1]) + stat("Maxi " + perLab(Z.per), m[2], m[3]) + stat("Moyenne", fr(mean(T)) + '<span class="u">°C</span>', "") +
+      stat("Humidité", fr(c.hi, 0) + '<span class="u">%</span>', eh.mn ? "de " + fr(eh.mn[1], 0) + " à " + fr(eh.mx[1], 0) + " %" : "") +
+      stat("Records", (ra.in ? '<span class="mn">' + fr(ra.in[0]) + "°</span> " : "– ") + (ra.ix ? '<span class="mx">' + fr(ra.ix[0]) + "°</span>" : "–"), ""));
+    layout(false, false);
+    set("z-l1", "Température <b>°C</b>" + legend([["intérieur", "#f2b880"], ["extérieur", "#5f6d86"]]));
+    chart($("z-p1"), [{ pts: T, color: "#f2b880", width: 3, area: 0.22, name: "Intérieur", unit: "°", dec: 1 }, { pts: inWin(D.t, t0), color: "#5f6d86", width: 1.5, dash: "6 5", name: "Extérieur", unit: "°", dec: 1 }],
+      opt({ t0: t0, t1: t1, minSpan: 3, marks: true }));
+    set("z-l2", "Humidité intérieure <b>%</b>");
+    chart($("z-p2"), [{ pts: inWin(D.hi, t0), color: "#5ab0ff", width: 2.2, area: 0.2, name: "Humidité", unit: " %", dec: 0 }], opt({ t0: t0, t1: t1, minSpan: 10, marks: true, markDec: 0, markMax: "#9cc8ff", markMin: "#9cc8ff" }));
+  },
+  pres: function (D, c, t0, t1) {
+    var P = inWin(D.p, t0), e = extremes(P), m = mnmx(e, 0, " hPa", t1 - t0), now = nowS();
+    function chg(h) { var o = null; for (var i = 0; i < D.p.length; i++) if (D.p[i][0] >= now - h * 3600) { o = D.p[i]; break; } return o && c.p !== null && now - o[0] > h * 3600 - 1800 ? c.p - o[1] : null; }
+    function sg(v) { return v === null ? "–" : (v > 0 ? "+" : "") + fr(v); }
+    var d3 = chg(3), d24 = chg(24);
+    set("z-v", fr(c.p, 0) + " hPa");
+    set("z-st", stat("Maintenant", fr(c.p, 1) + '<span class="u">hPa</span>', "niveau de la mer") +
+      stat("En 3 h", sg(d3) + '<span class="u">hPa</span>', d3 === null ? "" : d3 > 1 ? "en hausse" : d3 < -1 ? "en baisse" : "stable") + stat("En 24 h", sg(d24) + '<span class="u">hPa</span>', "") +
+      stat("Mini " + perLab(Z.per), m[0], m[1]) + stat("Maxi " + perLab(Z.per), m[2], m[3]));
+    layout(true, false);
+    var rP = range(P.map(function (p) { return p[1]; }), 8), norm = rP[0] < 1013.25 && rP[1] > 1013.25;
+    set("z-l1", "Pression au niveau de la mer <b>hPa</b>" + (norm ? legend([["1013 hPa = normale", "#5f6d86"]]) : ""));
+    chart($("z-p1"), [{ pts: P, color: "#a78bfa", width: 3, area: 0.2, name: "Pression", unit: " hPa", dec: 1 }, { pts: norm && P.length ? [[P[0][0], 1013.25], [t1, 1013.25]] : [], color: "#5f6d86", width: 1, dash: "3 5" }],
+      opt({ t0: t0, t1: t1, marks: true, markDec: 0, markMax: "#c4b5fd", markMin: "#c4b5fd", range: rP }));
+  },
+  pool: function (D, c, t0, t1) {
+    var T = inWin(D.pool, t0), e = extremes(T), m = mnmx(e, 1, "°", t1 - t0), rb = REC.r;
+    set("z-v", '<span style="color:var(--pool)">' + fr(c.pool) + "°C</span>");
+    set("z-st", stat("Maintenant", '<span style="color:var(--pool)">' + fr(c.pool) + '</span><span class="u">°C</span>', poolBat(S.rt, c.poolKey)) +
+      stat("Mini " + perLab(Z.per), m[0], m[1]) + stat("Maxi " + perLab(Z.per), m[2], m[3]) + stat("Moyenne", fr(mean(T)) + '<span class="u">°C</span>', "") +
+      stat("Année", rb.y.bn ? '<span class="mn">' + fr(rb.y.bn[0]) + "°</span> " + '<span class="mx">' + fr(rb.y.bx[0]) + "°</span>" : "–", rb.y.bn ? ddmmyy(rb.y.bn[1]) + " · " + ddmmyy(rb.y.bx[1]) : ""));
+    layout(true, false);
+    set("z-l1", "Température de l'eau <b>°C</b>" + legend([["piscine", "#2ad4ff"], ["air extérieur", "#5f6d86"]]));
+    chart($("z-p1"), [{ pts: T, color: "#2ad4ff", width: 3, area: 0.18, name: "Piscine", unit: "°", dec: 1 }, { pts: inWin(D.t, t0), color: "#5f6d86", width: 1.5, dash: "6 5", name: "Air", unit: "°", dec: 1 }],
+      opt({ t0: t0, t1: t1, minSpan: 2, marks: true, zero: true }));
+  },
+  vent: function (D, c, t0, t1) {
+    var V = inWin(D.v, t0), G = inWin(D.g, t0), eG = extremes(G), eV = extremes(V), span = t1 - t0, now = nowS();
+    var st = span <= 1.6 * 86400 ? 7200 : span <= 4 * 86400 ? 6 * 3600 : span <= 8 * 86400 ? 12 * 3600 : 86400, arrows = [];
+    for (var t = Math.ceil(t0 / st) * st; t < now; t += st) { var dv = nearest(D.dir, t); if (dv !== null) arrows.push([t, dv]); }
+    var kt = function (v) { return v === null || v === undefined ? "–" : fr(v * KNOTS, 0) + " nds"; };
+    set("z-v", '<span style="color:' + windColor(c.v) + '">' + fr(c.v, 0) + " km/h</span>");
+    set("z-st", stat("Maintenant", '<span style="color:' + windColor(c.v) + '">' + fr(c.v, 0) + '</span><span class="u">km/h</span>', kt(c.v) + " · de " + cardinal(c.dir)) +
+      stat("Rafale", fr(c.g, 0) + '<span class="u">km/h</span>', kt(c.g)) +
+      stat("Rafale maxi " + perLab(Z.per), eG.mx ? '<span style="color:var(--gust)">' + fr(eG.mx[1], 0) + '</span><span class="u">km/h</span>' : "–", eG.mx ? kt(eG.mx[1]) + " · " + tLab(eG.mx[0], Math.max(span, 2 * 86400)) : "") +
+      stat("Moyen maxi", eV.mx ? fr(eV.mx[1], 0) + '<span class="u">km/h</span>' : "–", eV.mx ? kt(eV.mx[1]) + " · " + tLab(eV.mx[0], Math.max(span, 2 * 86400)) : "") +
+      stat("Moyenne", fr(mean(V), 0) + '<span class="u">km/h</span>', kt(mean(V))));
+    layout(true, false);
+    set("z-l1", "Vent <b>km/h</b>" + legend([["moyen", "#3ee0c5"], ["rafales", "#ffb547"]]));
+    chart($("z-p1"), [{ pts: G, color: "#ffb547", width: 1.6, area: 0.35, name: "Rafale", unit: " km/h", dec: 0 }, { pts: smooth(V, span > 86400 ? 0 : 1), color: "#3ee0c5", width: 2.8, name: "Moyen", unit: " km/h", dec: 0 }],
+      opt({ t0: t0, t1: t1, minSpan: 20, floor0: true, marks: true, markDec: 0, markMax: "#ffb547", markMin: "none", arrows: arrows, top: 22 }));
+  },
+  pluie: function (D, c, t0, t1) {
+    var span = t1 - t0, steps = rainSteps(inWin(D.rj, t0 - 3600)).filter(function (p) { return p[0] >= t0; }), daily = span > 4 * 86400;
+    var buck = {}, cum = [], s = 0;
+    steps.forEach(function (p) { var k = daily ? addDay(p[0] - 1, 1) : Math.ceil(p[0] / 3600) * 3600; buck[k] = (buck[k] || 0) + p[1]; s += p[1]; cum.push([p[0], s]); });
+    var bars = Object.keys(buck).map(function (k) { return [parseInt(k, 10), buck[k], daily ? 86400 : 3600]; });
+    var wet = bars.filter(function (b) { return b[1] >= 0.2; }), bmax = bars.reduce(function (a, b) { return !a || b[1] > a[1] ? b : a; }, null);
+    var days = {}; steps.forEach(function (p) { var k = dayKey(p[0] - 1); days[k] = (days[k] || 0) + p[1]; });
+    var nWet = Object.keys(days).filter(function (k) { return days[k] >= 0.2; }).length;
+    set("z-v", fr(s) + " mm <small style='color:var(--mute);font-size:.6em'>en " + perLab(Z.per) + "</small>");
+    set("z-st", stat("Total " + perLab(Z.per), '<span style="color:#9cc8ff">' + fr(s) + '</span><span class="u">mm</span>', nWet + " jour" + (nWet > 1 ? "s" : "") + " de pluie") +
+      stat("Aujourd'hui", fr(c.rj) + '<span class="u">mm</span>', "dernière heure " + fr(c.r1h) + " mm") +
+      stat("Intensité", fr(c.rint) + '<span class="u">mm/h</span>', c.rint > 0 ? "il pleut" : "pas de pluie") +
+      stat(daily ? "Jour le plus arrosé" : "Heure la plus arrosée", bmax && bmax[1] > 0 ? fr(bmax[1]) + '<span class="u">mm</span>' : "–", bmax && bmax[1] > 0 ? (daily ? dLong(bmax[0] - 86400) : hhmm(bmax[0] - 3600) + " – " + hhmm(bmax[0])) : "") +
+      stat("Mois · année", fr(c.rmois) + ' <span class="u">mm</span> · ' + fr(c.ran, c.ran >= 100 ? 0 : 1) + '<span class="u">mm</span>', "semaine " + fr(c.rsem) + " mm"));
+    layout(true, false);
+    set("z-l1", "Pluie <b>mm</b>" + legend([[daily ? "mm par jour" : "mm par heure", "#3d9bff"], ["cumul", "#9cc8ff"]]));
+    var mxb = Math.max(1, Math.max.apply(null, bars.map(function (b) { return b[1]; }).concat([s])));
+    chart($("z-p1"), [{ pts: cum, color: "#9cc8ff", width: 2, name: "Cumul", unit: " mm", dec: 1 }], opt({ t0: t0, t1: t1, range: [0, mxb * 1.15], bars: bars, barName: daily ? "Jour" : "Heure", barUnit: " mm", barDec: 1 }));
+  },
+  sol: function (D, c, t0, t1) {
+    var Sx = inWin(D.sol, t0), eS = extremes(Sx), now = nowS(), a = sunTimes(now), b = sunTimes(now - 86400);
+    var dl = a && b ? a.duree - b.duree : 0;
+    // énergie reçue (Wh/m²) sur la période
+    var wh = 0; for (var i = 1; i < Sx.length; i++) wh += (Sx[i][1] + Sx[i - 1][1]) / 2 * (Sx[i][0] - Sx[i - 1][0]) / 3600;
+    set("z-v", a ? '<span style="color:#ffc83d">↑ ' + hhmm(a.lever) + '</span> <span style="color:#fb923c">↓ ' + hhmm(a.coucher) + "</span>" : "");
+    set("z-st", stat("Durée du jour", a ? hm(a.duree / 60) : "–", (dl < 0 ? "−" : "+") + fmtDelta(Math.abs(dl)) + " par rapport à hier") +
+      stat("Rayonnement", '<span style="color:#ffc83d">' + fr(c.sol, 0) + '</span><span class="u">W/m²</span>', "UV " + fr(c.uv, 0)) +
+      stat("Maxi " + perLab(Z.per), eS.mx ? fr(eS.mx[1], 0) + '<span class="u">W/m²</span>' : "–", eS.mx ? tLab(eS.mx[0], Math.max(t1 - t0, 2 * 86400)) : "") +
+      stat("Énergie " + perLab(Z.per), fr(wh / 1000, 2) + '<span class="u">kWh/m²</span>', Z.per > 1 ? fr(wh / 1000 / Z.per, 2) + " par jour" : ""));
+    layout(false, true);
+    set("z-l1", "Rayonnement solaire <b>W/m²</b>");
+    chart($("z-p1"), [{ pts: Sx, color: "#ffc83d", width: 2.2, area: 0.3, name: "Soleil", unit: " W/m²", dec: 0 }], opt({ t0: t0, t1: t1, minSpan: 100, floor0: true, marks: true, markDec: 0, markMax: "#ffc83d", markMin: "none" }));
+    // durée du jour sur l'année
+    var y = new Date().getFullYear(), y0 = new Date(y, 0, 1).getTime() / 1000, y1 = new Date(y + 1, 0, 1).getTime() / 1000, dur = [];
+    for (var t = y0 + 43200; t < y1; t = addDay(t, 1) + 43200) { var s = sunTimes(t); if (s) dur.push([t, s.duree / 3600]); }
+    var hfmt = function (v) { return hm(v * 60); };
+    set("z-l2", "Durée du jour sur l'année <b>heures</b>" + legend([["aujourd'hui", "#facc15"]]));
+    chart($("z-p2"), [{ pts: dur, color: "#ffc83d", width: 2.5, area: 0.18, name: "Jour", fmt: hfmt }], opt({ t0: y0, t1: y1, range: [7, 17], marks: true, markMax: "#ffc83d", markMin: "#5ab0ff", vline: [now, "aujourd'hui"] }));
+    // tableau des jours à venir
+    var rows = "", turn = null, prev = a;
+    // prochain solstice : le jour où la durée cesse de baisser (ou de monter)
+    for (var q = 1; q < 200 && a; q++) { var sq = sunTimes(addDay(now, q) + 43200); if (!sq) break; if ((dl < 0 && sq.duree > prev.duree) || (dl >= 0 && sq.duree < prev.duree)) { turn = [addDay(now, q - 1), prev.duree / 3600]; break; } prev = sq; }
+    for (var k = -1; k <= 10; k++) {
+      var tk = addDay(now, k) + 43200, sk = sunTimes(tk), sp = sunTimes(tk - 86400); if (!sk) continue;
+      var dd = sp ? sk.duree - sp.duree : 0;
+      rows += "<tr" + (k === 0 ? ' class="auj"' : "") + "><td>" + (k === 0 ? "Aujourd'hui" : k === -1 ? "Hier" : k === 1 ? "Demain" : dLong(tk)) + "</td><td>" + hhmm(sk.lever) + "</td><td>" + hhmm(sk.coucher) + "</td><td>" + hm(sk.duree / 60) + "</td><td>" + (dd < 0 ? "−" : "+") + fmtDelta(Math.abs(dd)) + "</td></tr>";
+    }
+    var md = new Date((turn ? turn[0] : now) * 1000), shrinking = dl < 0;
+    set("z-x", '<div class="lbl">Lever, coucher, durée du jour</div><div class="note">' +
+      (shrinking ? "Les jours raccourcissent encore de <b>" + fmtDelta(-dl) + "</b> par jour jusqu'au solstice du <b>" + md.getDate() + " " + MOISL[md.getMonth()] + "</b> (" + (turn ? hm(turn[1] * 60) : "–") + " de jour), puis ils rallongent."
+        : "Les jours rallongent de <b>" + fmtDelta(dl) + "</b> par jour, jusqu'au solstice du <b>" + md.getDate() + " " + MOISL[md.getMonth()] + "</b> (" + (turn ? hm(turn[1] * 60) : "–") + " de jour).") +
+      "</div><table><tr><th></th><th>Lever</th><th>Coucher</th><th>Durée</th><th>/ veille</th></tr>" + rows + "</table>");
+  }
+};
+function fmtDelta(sec) { sec = Math.round(sec); var m = Math.floor(sec / 60), s = sec % 60; return m ? m + " min " + pad(s) + " s" : s + " s"; }
+
+// ---------- électricité : tous les jours de consommation ----------
+function zElec() {
+  var now = nowS();
+  if (!LK || !LK.ok) { layout(true, false); set("z-v", ""); set("z-st", ""); set("z-msg", LK ? esc(LK.err || "Pas de données Linky") : "Chargement…"); $("z-p1").innerHTML = ""; return; }
+  set("z-msg", "");
+  var all = (LK.histo && LK.histo.length ? LK.histo : LK.jours.filter(function (x) { return x.kwh !== null; }).map(function (x) { return [x.d, x.kwh]; }));
+  var pts = all.map(function (h) { var p = h[0].split("-"); return [new Date(+p[0], +p[1] - 1, +p[2]).getTime() / 1000, h[1]]; });
+  var last = pts.length ? pts[pts.length - 1][0] : midnight(now), t1 = addDay(last, 1), t0 = addDay(t1, -Z.per);
+  var win = pts.filter(function (p) { return p[0] >= t0; });
+  var bars = win.map(function (p) { var wd = new Date(p[0] * 1000).getDay(); return [addDay(p[0], 1), p[1], 86400, wd === 0 || wd === 6 ? "#a78bfa" : "#fbbf24"]; });
+  var avg7 = win.map(function (p) { var s = 0, n = 0; pts.forEach(function (q) { if (q[0] <= p[0] && q[0] > p[0] - 7 * 86400 + 3600) { s += q[1]; n++; } }); return [p[0] + 43200, n ? s / n : null]; }).filter(function (p) { return p[1] !== null; });
+  var tot = 0; win.forEach(function (p) { tot += p[1]; });
+  var e = extremes(win), prix = LK.prix || 0;
+  var eur = function (v) { return prix ? " · " + fr(v * prix, v * prix >= 100 ? 0 : 2) + " €" : ""; };
+  set("z-v", '<span style="color:var(--elec)">' + (LK.dernier ? LK.dernier.v : "–") + " kWh</span> <small style='color:var(--mute);font-size:.6em'>" + (LK.dernier ? esc(LK.dernier.txt) : "") + "</small>");
+  set("z-st", stat("Dernier jour", '<span style="color:var(--elec)">' + (LK.dernier ? LK.dernier.v : "–") + '</span><span class="u">kWh</span>', LK.dernier ? esc(LK.dernier.txt) + eur(LK.dernier.kwh) : "") +
+    stat("Moyenne / jour", fr(win.length ? tot / win.length : null) + '<span class="u">kWh</span>', "sur " + win.length + " jours") +
+    stat("Jour le plus fort", e.mx ? fr(e.mx[1]) + '<span class="u">kWh</span>' : "–", e.mx ? dLong(e.mx[0]) : "") +
+    stat("Jour le plus faible", e.mn ? fr(e.mn[1]) + '<span class="u">kWh</span>' : "–", e.mn ? dLong(e.mn[0]) : "") +
+    stat("Total " + perLab(Z.per), fr(tot, 0) + '<span class="u">kWh</span>', eur(tot).replace(" · ", "")));
+  layout(false, true, "elec");
+  set("z-l1", "Consommation jour par jour <b>kWh</b>" + legend([["semaine", "#fbbf24"], ["week-end", "#a78bfa"], ["moyenne 7 jours", "#f2f5fa"]]));
+  var mx = Math.max(1, Math.max.apply(null, win.map(function (p) { return p[1]; })));
+  chart($("z-p1"), [{ pts: avg7, color: "#f2f5fa", width: 1.8, dash: "5 4", name: "Moy. 7 j", unit: " kWh", dec: 1 }], opt({ t0: t0, t1: t1, range: [0, mx * 1.12], bars: bars, barName: "Conso", barUnit: " kWh", barDec: 1, barDay: true }));
+  var rows = win.slice().reverse().map(function (p) {
+    var wd = new Date(p[0] * 1000).getDay(), col = wd === 0 || wd === 6 ? "#a78bfa" : "#fbbf24";
+    return '<div class="j"><span' + (wd === 0 || wd === 6 ? ' style="color:#a78bfa"' : "") + ">" + dLong(p[0]) + "</span><b>" + fr(p[1]) + '</b><i style="background:' + col + ";width:" + Math.round(p[1] / mx * 100) + '%"></i></div>';
+  }).join("");
+  set("z-l2", ""); $("z-p2").innerHTML = "";
+  set("z-x", '<div class="lbl">Tous les jours <b>du plus récent au plus ancien, kWh</b></div><div class="jours">' + rows + "</div>");
+}
+
+// ---------- détail au doigt : glisser sur une courbe ----------
+function scrub(el, clientX) {
+  var m = el._m; if (!m) return;
+  var r = el.getBoundingClientRect(), px = clientX - r.left;
+  px = Math.max(m.L, Math.min(m.W - m.R, px));
+  var t = m.t0 + (px - m.L) / (m.W - m.L - m.R) * (m.t1 - m.t0), span = m.t1 - m.t0;
+  var lines = [], dots = "", head = "", best = null;
+  if (m.bars) {
+    for (var i = 0; i < m.bars.length; i++) { var b = m.bars[i], w = b[2] || 3600; if (t >= b[0] - w && t < b[0]) { best = b; break; } }
+    if (best) {
+      var w2 = best[2] || 3600;
+      head = w2 >= 86400 ? dLong(best[0] - w2) : dLong(best[0] - w2) + " · " + hhmm(best[0] - w2) + " – " + hhmm(best[0]);
+      lines.push('<i style="background:' + (best[3] || "#3d9bff") + '"></i>' + (m.barName || "") + " <b>" + fr(best[1], m.barDec === undefined ? 1 : m.barDec) + (m.barUnit || "") + "</b>");
+    }
+  }
+  m.sets.forEach(function (s) {
+    if (!s.name || s.pts.length < 1) return;
+    var p = nearestPt(s.pts, t); if (!p || Math.abs(p[0] - t) > Math.max(span / 60, 5400)) return;
+    if (!head) head = span > 40 * 86400 ? dLong(p[0]) : span > 1.6 * 86400 ? dLong(p[0]) + " · " + hhmm(p[0]) : hhmm(p[0]);
+    lines.push('<i style="background:' + s.color + '"></i>' + s.name + " <b>" + (s.fmt ? s.fmt(p[1]) : fr(p[1], s.dec === undefined ? 1 : s.dec) + (s.unit || "")) + "</b>");
+    dots += '<div class="zdot" style="left:' + m.x(p[0]).toFixed(1) + "px;top:" + m.y(p[1]).toFixed(1) + "px;background:" + s.color + '"></div>';
+  });
+  if (!lines.length) { unscrub(el); return; }
+  var tip = '<div class="ztip"><div class="h">' + head + "</div>" + lines.join("<br>") + "</div>";
+  var ov = el.querySelector(".zov");
+  if (!ov) { ov = document.createElement("div"); ov.className = "zov"; ov.style.cssText = "position:absolute;inset:0;pointer-events:none"; el.appendChild(ov); }
+  ov.innerHTML = '<div class="zcur" style="left:' + px.toFixed(1) + 'px;top:' + m.T + 'px"></div>' + dots + tip;
+  var tp = ov.querySelector(".ztip"), tw = tp.offsetWidth;
+  tp.style.left = (px + 14 + tw > m.W ? Math.max(0, px - 14 - tw) : px + 14) + "px";
+}
+function unscrub(el) { var ov = el.querySelector(".zov"); if (ov) ov.innerHTML = ""; }
+function nearestPt(pts, t) {
+  var lo = 0, hi = pts.length - 1;
+  if (t <= pts[0][0]) return pts[0]; if (t >= pts[hi][0]) return pts[hi];
+  while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (pts[mid][0] < t) lo = mid; else hi = mid; }
+  return t - pts[lo][0] < pts[hi][0] - t ? pts[lo] : pts[hi];
+}
+(function () {
+  var zoom = $("zoom");
+  function plotOf(e) { var n = e.target; while (n && n !== zoom) { if (n.classList && n.classList.contains("zplot")) return n; n = n.parentNode; } return null; }
+  zoom.addEventListener("touchstart", function (e) { var p = plotOf(e); if (p && e.touches[0]) scrub(p, e.touches[0].clientX); lastTouch = Date.now(); }, { passive: true });
+  zoom.addEventListener("touchmove", function (e) { var p = plotOf(e); if (p && e.touches[0]) scrub(p, e.touches[0].clientX); }, { passive: true });
+  zoom.addEventListener("mousemove", function (e) { var p = plotOf(e); if (p) scrub(p, e.clientX); });
+  zoom.addEventListener("touchend", function () { clearTimeout(zoom._t); zoom._t = setTimeout(function () { unscrub($("z-p1")); unscrub($("z-p2")); }, 8000); }, { passive: true });
+  zoom.addEventListener("mouseleave", function () { unscrub($("z-p1")); unscrub($("z-p2")); });
+})();
+
+// ---------- ouverture, fermeture, choix de la période ----------
+document.addEventListener("click", function (e) {
+  var n = e.target;
+  while (n && n !== document) {
+    if (n.getAttribute) {
+      if (n.getAttribute("data-zper")) { Z.per = parseInt(n.getAttribute("data-zper"), 10); unscrub($("z-p1")); unscrub($("z-p2")); renderZoom(); return; }
+      if (n.getAttribute("data-act") === "zclose") { closeZoom(); return; }
+      if (n.getAttribute("data-act") || n.getAttribute("data-k") === "heure") return;
+      if (n.getAttribute("data-zoom")) { openZoom(n.getAttribute("data-zoom")); return; }
+    }
+    n = n.parentNode;
+  }
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && Z.open) closeZoom(); });
+// les données se rafraîchissent : la fenêtre suit ; fermeture seule après 3 min sans toucher l'écran
+var _render0 = render;
+render = function () { _render0(); if (Z.open && !$("zoom").querySelector(".ztip")) renderZoom(); };
+var _elecTile0 = renderElecTile;
+renderElecTile = function () { _elecTile0(); if (Z.open && Z.k === "elec") renderZoom(); };
+setInterval(function () { if (Z.open && Date.now() - lastTouch > 180000) closeZoom(); }, 10000);
+window.addEventListener("resize", function () { if (Z.open) setTimeout(renderZoom, 50); });
 </script>
 <script src="demo.js"></script>
 <script>render(); tick();</script>
