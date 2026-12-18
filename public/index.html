@@ -911,6 +911,8 @@ function chart(el, sets, opt) {
     g += '<text x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" fill="#8d9bb3" font-size="' + fs + '" text-anchor="end">' + fr(v, step < 1 ? 1 : 0) + "</text>";
   }
   if (opt.zero && r[0] < 0 && r[1] > 0) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#5ab0ff" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  if (opt.zone) g += '<rect x="' + x(opt.zone[0]).toFixed(1) + '" y="' + T + '" width="' + Math.max(0, x(opt.zone[1]) - x(opt.zone[0])).toFixed(1) + '" height="' + (Hh - B - T) + '" fill="rgba(250,204,21,0.06)"/>' +
+    '<text x="' + ((x(opt.zone[0]) + x(opt.zone[1])) / 2).toFixed(1) + '" y="' + (Hh - B - 6) + '" fill="#facc15" fill-opacity="0.7" font-size="' + fs + '" font-weight="700" text-anchor="middle">' + opt.zone[2] + "</text>";
   // repères de temps (toutes les 3 h sur 24 h, par jour ou par mois au-delà)
   g += timeGrid(t0, t1, x, T, Hh - B, Hh - 5, fs);
   if (opt.vline) g += '<line x1="' + x(opt.vline[0]).toFixed(1) + '" x2="' + x(opt.vline[0]).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '" stroke="#facc15" stroke-width="1.5" stroke-dasharray="4 4"/>' +
@@ -940,6 +942,13 @@ function chart(el, sets, opt) {
       g += '<text x="' + mx.toFixed(1) + '" y="' + (my + m[2]).toFixed(1) + '" fill="' + m[1] + '" font-size="' + (fs + 1) + '" font-weight="700" text-anchor="' + anchor + '">' + (sets[0].fmt ? sets[0].fmt(m[0][1]) : fr(m[0][1], opt.markDec === undefined ? 1 : opt.markDec)) + " · " + tLab(m[0][0], span) + "</text>";
     });
   }
+  var lastIx = -1e9;
+  if (opt.icons) opt.icons.forEach(function (a) {
+    var ix = x(a[0]), sz = opt.iconSize || 34;
+    if (ix - lastIx < sz + 16) return; lastIx = ix;
+    g += a[1].replace("<svg ", '<svg x="' + (ix - sz / 2).toFixed(1) + '" y="' + (T + 2) + '" width="' + sz + '" height="' + sz + '" ') +
+      (a[2] ? '<text x="' + ix.toFixed(1) + '" y="' + (T + sz + fs + 2) + '" fill="#9cc8ff" font-size="' + (fs - 1) + '" font-weight="700" text-anchor="middle">' + a[2] + "</text>" : "");
+  });
   if (opt.arrows) opt.arrows.forEach(function (a) {
     var ax = x(a[0]), rot = (a[1] + 180) % 360;
     g += '<g transform="translate(' + ax.toFixed(1) + "," + (T - 2) + ") rotate(" + rot + ')"><path d="M0,-7 L5,6 L0,3 L-5,6 Z" fill="#cfd8e8"/></g>';
@@ -1577,18 +1586,26 @@ var ZDRAW = {
   },
   pres: function (D, c, t0, t1) {
     var P = inWin(D.p, t0), e = extremes(P), m = mnmx(e, 0, " hPa", t1 - t0), now = nowS();
+    var ahead = Z.per <= 3 ? 24 * 3600 : 48 * 3600, F = ZF.rows ? presForecast(c, now, ahead) : null;
+    if (!ZF.rows && !ZF.p) fetchPF().then(function () { if (Z.open && Z.k === "pres") renderZoom(); }, function () {});
     function chg(h) { var o = null; for (var i = 0; i < D.p.length; i++) if (D.p[i][0] >= now - h * 3600) { o = D.p[i]; break; } return o && c.p !== null && now - o[0] > h * 3600 - 1800 ? c.p - o[1] : null; }
     function sg(v) { return v === null ? "–" : (v > 0 ? "+" : "") + fr(v); }
     var d3 = chg(3), d24 = chg(24);
-    set("z-v", fr(c.p, 0) + " hPa");
-    set("z-st", stat("Maintenant", fr(c.p, 1) + '<span class="u">hPa</span>', "niveau de la mer") +
+    var tdc = presTrend(c.p, d3, F);
+    set("z-v", fr(c.p, 0) + ' hPa <span style="font-size:.8em;color:' + tdc.col + '">· ' + tdc.titre + "</span>");
+    set("z-st", '<div class="s" style="flex:3 1 22rem;border-color:' + tdc.col + '"><div class="k">Tendance des prochaines heures</div><div class="n" style="font-size:1.25rem;color:' + tdc.col + '">' + tdc.titre + '</div><div class="d" style="white-space:normal">' + tdc.txt + "</div></div>" +
+      stat("Maintenant", fr(c.p, 1) + '<span class="u">hPa</span>', "niveau de la mer") +
       stat("En 3 h", sg(d3) + '<span class="u">hPa</span>', d3 === null ? "" : d3 > 1 ? "en hausse" : d3 < -1 ? "en baisse" : "stable") + stat("En 24 h", sg(d24) + '<span class="u">hPa</span>', "") +
+      (F && F.d12 !== null ? stat("Dans 12 h", fr(c.p + F.d12, 0) + '<span class="u">hPa</span>', "prévu " + (F.d12 > 0 ? "+" : "") + fr(F.d12) + " hPa") : "") +
       stat("Mini " + perLab(Z.per), m[0], m[1]) + stat("Maxi " + perLab(Z.per), m[2], m[3]));
     layout(true, false);
-    var rP = range(P.map(function (p) { return p[1]; }), 8), norm = rP[0] < 1013.25 && rP[1] > 1013.25;
-    set("z-l1", "Pression au niveau de la mer <b>hPa</b>" + (norm ? legend([["1013 hPa = normale", "#5f6d86"]]) : ""));
-    chart($("z-p1"), [{ pts: P, color: "#a78bfa", width: 3, area: 0.2, name: "Pression", unit: " hPa", dec: 1 }, { pts: norm && P.length ? [[P[0][0], 1013.25], [t1, 1013.25]] : [], color: "#5f6d86", width: 1, dash: "3 5" }],
-      opt({ t0: t0, t1: t1, marks: true, markDec: 0, markMax: "#c4b5fd", markMin: "#c4b5fd", range: rP }));
+    var t2 = F ? now + ahead : t1, FP = F ? F.pts : [];
+    var rP = range(P.map(function (p) { return p[1]; }).concat(FP.map(function (p) { return p[1]; })), 8), norm = rP[0] < 1013.25 && rP[1] > 1013.25;
+    rP[1] += (rP[1] - rP[0]) * 0.22; // place pour les pictos de la prévision
+    set("z-l1", "Pression au niveau de la mer <b>hPa</b>" + legend([["mesurée", "#a78bfa"]].concat(F ? [["prévue (" + (F.src || "AROME") + ")", "#facc15"]] : []).concat(norm ? [["1013 = normale", "#5f6d86"]] : [])));
+    chart($("z-p1"), [{ pts: P, color: "#a78bfa", width: 3, area: 0.2, name: "Pression", unit: " hPa", dec: 1 }, { pts: FP, color: "#facc15", width: 2.5, dash: "7 5", name: "Prévue", unit: " hPa", dec: 1 },
+      { pts: norm && P.length ? [[P[0][0], 1013.25], [t2, 1013.25]] : [], color: "#5f6d86", width: 1, dash: "3 5" }],
+      opt({ t0: t0, t1: t2, marks: true, markDec: 0, markMax: "#c4b5fd", markMin: "#c4b5fd", range: rP, zone: F ? [now, t2, "prévision"] : null, vline: F ? [now, ""] : null, icons: F ? F.icons : null, iconSize: 30 }));
   },
   pool: function (D, c, t0, t1) {
     var T = inWin(D.pool, t0), e = extremes(T), m = mnmx(e, 1, "°", t1 - t0), rb = REC.r;
@@ -1671,6 +1688,57 @@ var ZDRAW = {
       "</div><table><tr><th></th><th>Lever</th><th>Coucher</th><th>Durée</th><th>/ veille</th></tr>" + rows + "</table>");
   }
 };
+// ---------- pression : prévision Open-Meteo (AROME) et tendance « baromètre » ----------
+var ZF = { rows: null, at: 0, p: null };
+function fetchPF() {
+  var now = nowS();
+  if (ZF.rows && now - ZF.at < 3600) return Promise.resolve();
+  if (ZF.p) return ZF.p;
+  if (DEMO) { var r = []; for (var i = -2; i <= 50; i++) { var t = Math.floor(now / 3600) * 3600 + i * 3600; r.push({ t: t, p: 1023.3 - 0.18 * i + 0.6 * Math.sin(i / 5), c: i > 14 && i < 30 ? "rain" : i > 8 ? "part" : "sun", r: i > 14 && i < 30 ? 0.6 : 0 }); } ZF.rows = r; ZF.at = now; return Promise.resolve(); }
+  ZF.p = getJSON("https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON + "&models=meteofrance_seamless,best_match&hourly=pressure_msl,weather_code,precipitation&timezone=GMT&timeformat=unixtime&past_hours=3&forecast_hours=49")
+    .then(function (j) {
+      j = omMerge(j); var h = j && j.hourly; if (!h || !h.time) throw new Error("prévision vide");
+      ZF.rows = h.time.map(function (t, i) { return { t: t, p: h.pressure_msl ? h.pressure_msl[i] : null, c: h.weather_code && h.weather_code[i] !== null ? wmoCat(h.weather_code[i])[0] : null, r: h.precipitation ? h.precipitation[i] : null }; }).filter(function (x) { return x.p !== null; });
+      ZF.at = nowS(); ZF.p = null;
+    }, function (e) { ZF.p = null; throw e; });
+  return ZF.p;
+}
+// courbe prévue recalée sur la pression mesurée maintenant (le modèle et la station n'ont pas le même zéro)
+function presForecast(c, now, ahead) {
+  var R = ZF.rows; if (!R || !R.length || c.p === null) return null;
+  var p0 = null; R.forEach(function (x) { if (p0 === null || Math.abs(x.t - now) < Math.abs(p0.t - now)) p0 = x; });
+  var off = c.p - p0.p, pts = [[now, c.p]], icons = [];
+  R.forEach(function (x) { if (x.t > now && x.t <= now + ahead) pts.push([x.t, x.p + off]); });
+  var at = function (h) { var b = null; R.forEach(function (x) { if (Math.abs(x.t - (now + h * 3600)) <= 1800) b = x; }); return b ? b.p - p0.p : null; };
+  var step = ahead > 30 * 3600 ? 6 : 3;
+  for (var k = step; k * 3600 < ahead; k += step) {
+    var tk = Math.floor((now + k * 3600) / 3600) * 3600, blk = R.filter(function (x) { return x.t > tk - step * 3600 && x.t <= tk; });
+    var tot = 0, cat = null, rank = { storm: 6, snow: 5, sleet: 5, rain: 4, shower: 3, fog: 2, cloud: 2, part: 1, few: 0.5, sun: 0 };
+    blk.forEach(function (x) { tot += x.r || 0; if (x.c && (cat === null || (rank[x.c] || 0) > (rank[cat] || 0))) cat = x.c; });
+    if (cat) icons.push([tk - step * 1800, icon(cat), tot >= 0.1 ? fr(tot) + " mm" : ""]);
+  }
+  return { pts: pts, d3: at(3), d6: at(6), d12: at(12), d24: at(24), icons: icons, src: "AROME" };
+}
+// règles du baromètre : niveau + variation sur 3 h, complétées par la variation prévue
+function presTrend(p, d3, F) {
+  if (p === null) return { titre: "–", txt: "", col: "#8d9bb3" };
+  var f = F && F.d12 !== null ? F.d12 : null, titre, txt, col;
+  var d = d3 === null ? (F && F.d3 !== null ? F.d3 : 0) : d3;
+  if (d <= -6) { titre = "Tempête possible"; col = "#f87171"; txt = "Chute très rapide de la pression : vent fort et pluie probables dans les prochaines heures."; }
+  else if (d <= -3.5) { titre = "Dégradation rapide"; col = "#fb923c"; txt = "La pression baisse vite : arrivée d'une perturbation, pluie et vent dans les 6 à 12 h."; }
+  else if (d <= -1.5) { titre = "Dégradation"; col = "#facc15"; txt = "La pression baisse : nuages en augmentation, pluie possible d'ici 12 à 24 h."; }
+  else if (d >= 3.5) { titre = "Amélioration rapide"; col = "#4ade80"; txt = "La pression remonte vite : éclaircies, souvent avec du vent ; amélioration parfois de courte durée."; }
+  else if (d >= 1.5) { titre = "Amélioration"; col = "#4ade80"; txt = "La pression remonte : le temps s'améliore, éclaircies de plus en plus larges."; }
+  else if (p >= 1020) { titre = "Beau temps stable"; col = "#4ade80"; txt = "Pression haute et stable : temps sec ; en hiver, brouillard ou grisaille possible dans la vallée."; }
+  else if (p >= 1010) { titre = "Temps stable"; col = "#a6b3c9"; txt = "Pression moyenne et stable : peu de changement dans les prochaines heures."; }
+  else { titre = "Temps perturbé"; col = "#facc15"; txt = "Pression basse : temps instable, averses possibles."; }
+  if (f !== null) {
+    if (f <= -4 && d > -1.5) txt += " Mais le modèle prévoit une baisse de " + fr(-f) + " hPa en 12 h : dégradation à venir.";
+    else if (f >= 4 && d < 1.5) txt += " Le modèle prévoit une hausse de " + fr(f) + " hPa en 12 h : amélioration à venir.";
+    else txt += " Prévu sur 12 h : " + (f > 0 ? "+" : "") + fr(f) + " hPa.";
+  }
+  return { titre: titre, txt: txt, col: col };
+}
 function fmtDelta(sec) { sec = Math.round(sec); var m = Math.floor(sec / 60), s = sec % 60; return m ? m + " min " + pad(s) + " s" : s + " s"; }
 
 // ---------- électricité : tous les jours de consommation ----------
