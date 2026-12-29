@@ -551,12 +551,32 @@ function $(id) { return document.getElementById(id); }
 function num(o) { if (!o || o.value === undefined || o.value === null || o.value === "") return null; var n = parseFloat(o.value); return isNaN(n) ? null : n; }
 function fr(v, d) { if (v === null || v === undefined || isNaN(v)) return "–"; return Number(v).toFixed(d === undefined ? 1 : d).replace(".", ",").replace(/^-0(,0+)?$/, "0$1"); }
 function pad(n) { return (n < 10 ? "0" : "") + n; }
-function hhmm(ts) { if (!ts) return ""; var d = new Date(ts * 1000); return pad(d.getHours()) + "h" + pad(d.getMinutes()); }
-function ddmmyy(ts) { if (!ts) return ""; var d = new Date(ts * 1000); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(2); }
-function ecoDate(ts) { var d = new Date(ts * 1000); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }
-function monthKey(ts) { var d = new Date(ts * 1000); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
-function yearKey(ts) { return String(new Date(ts * 1000).getFullYear()); }
-function dayKey(ts) { var d = new Date(ts * 1000); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+// Toutes les heures affichées sont celles de la station (France), quel que soit
+// le fuseau de l'appareil qui ouvre la page.
+var TZ = "Europe/Paris", tzFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hour12: false }), tzMemo = {};
+// décalage du fuseau de la station par rapport à UTC, en secondes
+function tzOff(ts) {
+  var h = Math.floor(ts / 3600);
+  if (tzMemo[h] === undefined) {
+    var o = {}; tzFmt.formatToParts(new Date(h * 3600000)).forEach(function (p) { o[p.type] = +p.value; });
+    tzMemo[h] = Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute) / 1000 - h * 3600;
+  }
+  return tzMemo[h];
+}
+// date et heure de la station pour un instant Unix (mêmes noms de méthodes que Date)
+function loc(ts) {
+  var d = new Date((ts + tzOff(ts)) * 1000);
+  return { getFullYear: function () { return d.getUTCFullYear(); }, getMonth: function () { return d.getUTCMonth(); }, getDate: function () { return d.getUTCDate(); }, getDay: function () { return d.getUTCDay(); },
+    getHours: function () { return d.getUTCHours(); }, getMinutes: function () { return d.getUTCMinutes(); }, getSeconds: function () { return d.getUTCSeconds(); } };
+}
+// instant Unix de minuit, heure de la station, pour une date donnée
+function locTs(y, m, j) { var u = Date.UTC(y, m, j) / 1000; return u - tzOff(u - tzOff(u)); }
+function hhmm(ts) { if (!ts) return ""; var d = loc(ts); return pad(d.getHours()) + "h" + pad(d.getMinutes()); }
+function ddmmyy(ts) { if (!ts) return ""; var d = loc(ts); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(2); }
+function ecoDate(ts) { var d = loc(ts); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }
+function monthKey(ts) { var d = loc(ts); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
+function yearKey(ts) { return String(loc(ts).getFullYear()); }
+function dayKey(ts) { var d = loc(ts); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 function cardinal(deg) { return deg === null ? "–" : DIRS[Math.round(deg / 22.5) % 16]; }
 function nowS() { return Math.floor(Date.now() / 1000); }
 function series(o) {
@@ -958,16 +978,16 @@ function chart(el, sets, opt) {
 }
 var JC = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
 // étiquette d'un instant : heure seule sur 24 h, jour + heure au-delà
-function tLab(ts, span) { var d = new Date(ts * 1000); return span > 1.6 * 86400 ? d.getDate() + "/" + pad(d.getMonth() + 1) + (span > 40 * 86400 ? "" : " " + hhmm(ts)) : hhmm(ts); }
-function midnight(ts) { var d = new Date(ts * 1000); d.setHours(0, 0, 0, 0); return Math.floor(d.getTime() / 1000); }
-function addDay(ts, n) { var d = new Date(ts * 1000); d.setDate(d.getDate() + n); d.setHours(0, 0, 0, 0); return Math.floor(d.getTime() / 1000); }
+function tLab(ts, span) { var d = loc(ts); return span > 1.6 * 86400 ? d.getDate() + "/" + pad(d.getMonth() + 1) + (span > 40 * 86400 ? "" : " " + hhmm(ts)) : hhmm(ts); }
+function midnight(ts) { return addDay(ts, 0); }
+function addDay(ts, n) { var d = loc(ts); return locTs(d.getFullYear(), d.getMonth(), d.getDate() + n); }
 function timeGrid(t0, t1, x, yT, yB, yTxt, fs) {
   var span = t1 - t0, g = "", t, d;
   function vl(t, col) { return '<line x1="' + x(t).toFixed(1) + '" x2="' + x(t).toFixed(1) + '" y1="' + yT + '" y2="' + yB + '" stroke="' + col + '" stroke-width="1"/>'; }
   function tx(t, s) { return '<text x="' + x(t).toFixed(1) + '" y="' + yTxt + '" fill="#8d9bb3" font-size="' + fs + '" text-anchor="middle">' + s + "</text>"; }
   if (span <= 1.6 * 86400) {
     for (t = Math.ceil(t0 / 3600) * 3600; t < t1; t += 3600) {
-      var hr = new Date(t * 1000).getHours();
+      var hr = loc(t).getHours();
       if (hr % 3) continue;
       g += vl(t, hr === 0 ? "#3a4864" : "#1d2940") + tx(t, pad(hr) + "h");
     }
@@ -975,21 +995,21 @@ function timeGrid(t0, t1, x, yT, yB, yTxt, fs) {
     for (t = midnight(t0); t < t1; t = addDay(t, 1)) {
       if (t > t0) g += vl(t, "#3a4864");
       if (span <= 4.5 * 86400) { [6, 12, 18].forEach(function (h) { var u = t + h * 3600; if (u > t0 && u < t1) g += vl(u, "#1d2940"); }); }
-      var mid = t + 43200; d = new Date(mid * 1000);
+      var mid = t + 43200; d = loc(mid);
       if (mid > t0 + 3 * 3600 && mid < t1 - 3 * 3600) g += tx(mid, JC[d.getDay()] + " " + d.getDate());
     }
   } else if (span <= 50 * 86400) {
     for (t = midnight(t0); t < t1; t = addDay(t, 1)) {
-      d = new Date(t * 1000);
+      d = loc(t);
       if (t <= t0) continue;
       g += vl(t, d.getDay() === 1 ? "#3a4864" : "#18233a");
       if (d.getDay() === 1) g += tx(t, d.getDate() + "/" + pad(d.getMonth() + 1));
     }
   } else {
-    d = new Date(t0 * 1000); d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
-    for (; d.getTime() / 1000 < t1; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
-      t = d.getTime() / 1000; g += vl(t, "#3a4864");
-      var e = new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime() / 1000, m = (t + Math.min(e, t1)) / 2;
+    d = loc(t0);
+    for (t = locTs(d.getFullYear(), d.getMonth() + 1, 1); t < t1; t = e) {
+      d = loc(t); g += vl(t, "#3a4864");
+      var e = locTs(d.getFullYear(), d.getMonth() + 1, 1), m = (t + Math.min(e, t1)) / 2;
       if (Math.min(e, t1) - t > 12 * 86400) g += tx(m, MOIS[d.getMonth()].replace(".", "") + (d.getMonth() === 0 ? " " + String(d.getFullYear()).slice(2) : ""));
     }
   }
@@ -1059,7 +1079,7 @@ function moon(now) {
 }
 // Soleil (NOAA, horizon plat)
 function sunTimes(ts) {
-  var rad = Math.PI / 180, dt = new Date(ts * 1000);
+  var rad = Math.PI / 180, dt = loc(ts);
   var d0 = Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate(), 12) / 1000;
   var jd = d0 / 86400 + 2440587.5, T = (jd - 2451545) / 36525;
   var L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
@@ -1079,7 +1099,7 @@ function sunTimes(ts) {
 
 // ---------- affichage ----------
 function render() {
-  var now = nowS(), d = new Date();
+  var now = nowS(), d = loc(nowS());
   var date = JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()];
   setAll("date", date); setAll("lieu", LIEU);
   setAll("heure", pad(d.getHours()) + ":" + pad(d.getMinutes()));
@@ -1171,7 +1191,7 @@ function render() {
 function renderForecast(now) {
   var fc = S.fc, el = $("prev");
   if (!fc || !fc.d) { set("prev", '<div class="hd"><div class="lbl">Prévision</div><div class="s">en attente…</div></div>'); return; }
-  var hr = new Date(now * 1000).getHours(), dTo = dayKey(now), tomorrow = hr >= 17;
+  var hr = loc(now).getHours(), dTo = dayKey(now), tomorrow = hr >= 17;
   var day = null;
   for (var i = 0; i < fc.d.length; i++) if (tomorrow ? fc.d[i][0] > dTo : fc.d[i][0] === dTo) { day = fc.d[i]; break; }
   if (!day) { set("prev", '<div class="hd"><div class="lbl">Prévision</div><div class="s">indisponible</div></div>'); return; }
@@ -1207,7 +1227,7 @@ function renderGraphs() {
 }
 
 function renderRecords() {
-  var R = REC.r, now = nowS(), d = new Date();
+  var R = REC.r, now = nowS(), d = loc(nowS());
   set("rec-depuis", "enregistrés sur cet écran depuis le " + ddmmyy(REC.since));
   function cell(o, k, dec, unit) { var r = o && o[k]; return r ? fr(r[0], dec) + unit + "<small>" + ddmmyy(r[1]) + " " + hhmm(r[1]) + "</small>" : "–<small>&nbsp;</small>"; }
   var rows = [["Température maxi", "tx", 1, "°", "mx"], ["Température mini", "tn", 1, "°", "mn"], ["Rafale", "g", 0, " km/h", ""], ["Vent moyen", "w", 0, " km/h", ""],
@@ -1330,7 +1350,7 @@ document.addEventListener("mousedown", function () { lastTouch = Date.now(); });
 // retour automatique à la page principale après 2 min sans toucher l'écran
 setInterval(function () {
   if (pageIdx !== 0 && Date.now() - lastTouch > 120000 && !$("reglages").classList.contains("on")) pager.scrollTo({ left: 0, behavior: "smooth" });
-  var h = new Date().getHours();
+  var h = loc(nowS()).getHours();
   $("nuit").style.opacity = CFG.nuit === "1" && (h >= 22 || h < 7) && Date.now() - lastTouch > 60000 ? 0.6 : 0;
 }, 10000);
 window.addEventListener("resize", function () { pager.scrollLeft = pageIdx * pager.clientWidth; render(); });
@@ -1387,7 +1407,7 @@ function tick(force) {
 // recharge complète toutes les 6 h (évite que Safari s'encrasse sur un écran allumé en permanence)
 setTimeout(function () { location.reload(); }, 6 * 3600 * 1000);
 setInterval(tick, 60000);
-setInterval(function () { var d = new Date(); setAll("heure", pad(d.getHours()) + ":" + pad(d.getMinutes())); }, 5000);
+setInterval(function () { var d = loc(nowS()); setAll("heure", pad(d.getHours()) + ":" + pad(d.getMinutes())); }, 5000);
 </script>
 <script>
 // ---------- électricité Linky (données Enedis de la veille, via /api/linky du site) ----------
@@ -1452,7 +1472,7 @@ var ZH = {}; // historiques longs déjà chargés, par nombre de jours
 var MOISL = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 function perLab(p) { return p === 1 ? "24 h" : p === 365 ? "1 an" : p + " j"; }
-function dLong(ts) { var d = new Date(ts * 1000); return JC[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()]; }
+function dLong(ts) { var d = loc(ts); return JC[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()]; }
 function hm(min) { min = Math.round(min); return Math.floor(min / 60) + "h" + pad(min % 60); }
 
 function openZoom(k) {
@@ -1667,7 +1687,7 @@ var ZDRAW = {
     set("z-l1", "Rayonnement solaire <b>W/m²</b>");
     chart($("z-p1"), [{ pts: Sx, color: "#ffc83d", width: 2.2, area: 0.3, name: "Soleil", unit: " W/m²", dec: 0 }], opt({ t0: t0, t1: t1, minSpan: 100, floor0: true, marks: true, markDec: 0, markMax: "#ffc83d", markMin: "none" }));
     // durée du jour sur l'année
-    var y = new Date().getFullYear(), y0 = new Date(y, 0, 1).getTime() / 1000, y1 = new Date(y + 1, 0, 1).getTime() / 1000, dur = [];
+    var y = loc(now).getFullYear(), y0 = locTs(y, 0, 1), y1 = locTs(y + 1, 0, 1), dur = [];
     for (var t = y0 + 43200; t < y1; t = addDay(t, 1) + 43200) { var s = sunTimes(t); if (s) dur.push([t, s.duree / 3600]); }
     var hfmt = function (v) { return hm(v * 60); };
     set("z-l2", "Durée du jour sur l'année <b>heures</b>" + legend([["aujourd'hui", "#facc15"]]));
@@ -1681,7 +1701,7 @@ var ZDRAW = {
       var dd = sp ? sk.duree - sp.duree : 0;
       rows += "<tr" + (k === 0 ? ' class="auj"' : "") + "><td>" + (k === 0 ? "Aujourd'hui" : k === -1 ? "Hier" : k === 1 ? "Demain" : dLong(tk)) + "</td><td>" + hhmm(sk.lever) + "</td><td>" + hhmm(sk.coucher) + "</td><td>" + hm(sk.duree / 60) + "</td><td>" + (dd < 0 ? "−" : "+") + fmtDelta(Math.abs(dd)) + "</td></tr>";
     }
-    var md = new Date((turn ? turn[0] : now) * 1000), shrinking = dl < 0;
+    var md = loc(turn ? turn[0] : now), shrinking = dl < 0;
     set("z-x", '<div class="lbl">Lever, coucher, durée du jour</div><div class="note">' +
       (shrinking ? "Les jours raccourcissent encore de <b>" + fmtDelta(-dl) + "</b> par jour jusqu'au solstice du <b>" + md.getDate() + " " + MOISL[md.getMonth()] + "</b> (" + (turn ? hm(turn[1] * 60) : "–") + " de jour), puis ils rallongent."
         : "Les jours rallongent de <b>" + fmtDelta(dl) + "</b> par jour, jusqu'au solstice du <b>" + md.getDate() + " " + MOISL[md.getMonth()] + "</b> (" + (turn ? hm(turn[1] * 60) : "–") + " de jour).") +
@@ -1747,10 +1767,10 @@ function zElec() {
   if (!LK || !LK.ok) { layout(true, false); set("z-v", ""); set("z-st", ""); set("z-msg", LK ? esc(LK.err || "Pas de données Linky") : "Chargement…"); $("z-p1").innerHTML = ""; return; }
   set("z-msg", "");
   var all = (LK.histo && LK.histo.length ? LK.histo : LK.jours.filter(function (x) { return x.kwh !== null; }).map(function (x) { return [x.d, x.kwh]; }));
-  var pts = all.map(function (h) { var p = h[0].split("-"); return [new Date(+p[0], +p[1] - 1, +p[2]).getTime() / 1000, h[1]]; });
+  var pts = all.map(function (h) { var p = h[0].split("-"); return [locTs(+p[0], +p[1] - 1, +p[2]), h[1]]; });
   var last = pts.length ? pts[pts.length - 1][0] : midnight(now), t1 = addDay(last, 1), t0 = addDay(t1, -Z.per);
   var win = pts.filter(function (p) { return p[0] >= t0; });
-  var bars = win.map(function (p) { var wd = new Date(p[0] * 1000).getDay(); return [addDay(p[0], 1), p[1], 86400, wd === 0 || wd === 6 ? "#a78bfa" : "#fbbf24"]; });
+  var bars = win.map(function (p) { var wd = loc(p[0]).getDay(); return [addDay(p[0], 1), p[1], 86400, wd === 0 || wd === 6 ? "#a78bfa" : "#fbbf24"]; });
   var avg7 = win.map(function (p) { var s = 0, n = 0; pts.forEach(function (q) { if (q[0] <= p[0] && q[0] > p[0] - 7 * 86400 + 3600) { s += q[1]; n++; } }); return [p[0] + 43200, n ? s / n : null]; }).filter(function (p) { return p[1] !== null; });
   var tot = 0; win.forEach(function (p) { tot += p[1]; });
   var e = extremes(win), prix = LK.prix || 0;
@@ -1766,7 +1786,7 @@ function zElec() {
   var mx = Math.max(1, Math.max.apply(null, win.map(function (p) { return p[1]; })));
   chart($("z-p1"), [{ pts: avg7, color: "#f2f5fa", width: 1.8, dash: "5 4", name: "Moy. 7 j", unit: " kWh", dec: 1 }], opt({ t0: t0, t1: t1, range: [0, mx * 1.12], bars: bars, barName: "Conso", barUnit: " kWh", barDec: 1, barDay: true }));
   var rows = win.slice().reverse().map(function (p) {
-    var wd = new Date(p[0] * 1000).getDay(), col = wd === 0 || wd === 6 ? "#a78bfa" : "#fbbf24";
+    var wd = loc(p[0]).getDay(), col = wd === 0 || wd === 6 ? "#a78bfa" : "#fbbf24";
     return '<div class="j"><span' + (wd === 0 || wd === 6 ? ' style="color:#a78bfa"' : "") + ">" + dLong(p[0]) + "</span><b>" + fr(p[1]) + '</b><i style="background:' + col + ";width:" + Math.round(p[1] / mx * 100) + '%"></i></div>';
   }).join("");
   set("z-l2", ""); $("z-p2").innerHTML = "";
