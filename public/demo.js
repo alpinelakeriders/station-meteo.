@@ -46,7 +46,7 @@ var DEMO_DATA = (function () {
     },
     fc: function (now) {
       var mk = function (c, a, b, p, pp, vv, g, dir) { return { c: c, a: a, b: b, p: p, pp: pp, v: vv, g: g, dir: dir }; };
-      var d = new Date(now * 1000), k = function (x) { return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); };
+      var d = new Date(now * 1000), k = function (x) { return x.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }); };
       var t = new Date((now + 86400) * 1000);
       return { t: now - 1200, s: "om", d: [[k(d), [mk("part", 2, 5, 0, 5, 9, 18, 340), mk("few", 6, 7, 0, 0, 14, 27, 335), mk("sun", 5, 7, 0, 0, 16, 30, 330)]],
         [k(t), [mk("fog", 0, 3, 0, 10, 4, 9, 160), mk("cloud", 4, 5, 0.2, 30, 8, 15, 180), mk("rain", 4, 5, 2.4, 70, 12, 26, 200)]]] };
